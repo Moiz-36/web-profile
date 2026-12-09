@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/projects';
+import '../styles/tokens.css';
 
 interface Props {
   title: string;
@@ -68,8 +69,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style is:global>
-  :root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#0c0a09);--ink:light-dark(#171412,#ece8e3);--mute:light-dark(#6b645d,#9c948b);--line:light-dark(#e4dfd8,#26221f);--panel:light-dark(#ffffff,#151210);--acc:light-dark(#2447e6,#7d95ff);--ok:light-dark(#11803f,#4cc27a);--part:light-dark(#a86400,#f0b04a);--miss:light-dark(#c4261b,#ff6b5e)}
-  *{box-sizing:border-box;min-width:0}
+    *{box-sizing:border-box;min-width:0}
   html{scroll-behavior:smooth;scroll-padding-top:24px}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
   a{color:inherit;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent);text-underline-offset:3px}
