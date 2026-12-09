@@ -40,7 +40,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <p><span>Close</span><kbd>esc</kbd></p>
     </div>
   </div>
-  <svg class="ball" id="ball" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#fff" stroke="#111" stroke-width="2"/><polygon points="22,13 30,19 27,28 17,28 14,19" fill="#111"/><path d="M22 13V3M30 19l9-4M27 28l6 8M17 28l-6 8M14 19l-9-4" stroke="#111" stroke-width="2"/></svg>
+  <svg class="ball" id="ball" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="var(--stone-0)" stroke="var(--ink-light)" stroke-width="2"/><polygon points="22,13 30,19 27,28 17,28 14,19" fill="var(--ink-light)"/><path d="M22 13V3M30 19l9-4M27 28l6 8M17 28l-6 8M14 19l-9-4" stroke="var(--ink-light)" stroke-width="2"/></svg>
 
   <script define:vars={{ EMAIL: site.email }}>
     const toast = document.getElementById('toast');
@@ -71,34 +71,34 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <style is:global>
     *{box-sizing:border-box;min-width:0}
   html{scroll-behavior:smooth;scroll-padding-top:24px}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-  a{color:inherit;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent);text-underline-offset:3px}
-  a:hover{text-decoration-color:var(--acc);color:var(--acc)}
+  body{margin:0;background:var(--surface-page);color:var(--text-primary);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+  a{color:inherit;text-decoration-color:color-mix(in srgb,var(--text-primary) 35%,transparent);text-underline-offset:3px}
+  a:hover{text-decoration-color:var(--interactive-primary);color:var(--interactive-primary)}
   h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
   .wrap{max-width:760px;margin:0 auto;padding:0 max(20px,4vw)}
   section{padding:56px 0 0}
-  h2{font-size:15px;font-weight:600;color:var(--mute);margin-bottom:18px}
-  :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+  h2{font-size:15px;font-weight:600;color:var(--text-secondary);margin-bottom:18px}
+  :focus-visible{outline:2px solid var(--border-focus);outline-offset:3px;border-radius:4px}
   .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-  .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--border-control);border-radius:10px;background:var(--panel);text-decoration:none;font-weight:500;font-size:15px;cursor:pointer;color:var(--ink);font-family:inherit}
-  .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .btn.pri:hover{background:var(--acc);border-color:var(--acc);color:var(--text-on-accent)}
-  .btn:hover{border-color:var(--acc)}
-  .hint{font-size:13px;color:var(--mute);margin-top:14px}
-  kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--panel)}
-  .st{font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
-  .st.building{color:var(--part)}.st.shipped{color:var(--ok)}.st.demo{color:var(--acc)}
-  .stack{font-size:14px;color:var(--mute);margin-top:8px}
+  .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--button-border);border-radius:var(--button-radius);background:var(--button-bg);text-decoration:none;font-weight:500;font-size:15px;cursor:pointer;color:var(--button-text);font-family:inherit}
+  .btn.pri{background:var(--button-primary-bg);color:var(--button-primary-text);border-color:var(--button-primary-bg)}
+  .btn.pri:hover{background:var(--button-primary-bg-hover);border-color:var(--button-primary-bg-hover);color:var(--button-primary-text-hover)}
+  .btn:hover{border-color:var(--border-focus)}
+  .hint{font-size:13px;color:var(--text-secondary);margin-top:14px}
+  kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--border-subtle);border-radius:4px;padding:1px 5px;background:var(--surface-raised)}
+  .st{font-size:12px;font-weight:500;padding:2px 9px;border-radius:var(--pill-radius);border:1px solid currentColor;white-space:nowrap}
+  .st.building{color:var(--status-partial)}.st.shipped{color:var(--status-pass)}.st.demo{color:var(--interactive-primary)}
+  .stack{font-size:14px;color:var(--text-secondary);margin-top:8px}
   .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:15px;font-weight:500}
-  .note{font-size:13px;color:var(--mute);margin:12px 2px 0}
-  .term{margin-top:16px;border-radius:12px;background:#0f0d0c;color:#e6e1db;font:13px/1.7 "JetBrains Mono",monospace;padding:14px 16px;overflow-x:auto;border:1px solid #2a2522}
-  .term .d{color:#8a8178}.term .g{color:#5fd08a}.term .y{color:#f0b04a}
+  .note{font-size:13px;color:var(--text-secondary);margin:12px 2px 0}
+  .term{margin-top:16px;border-radius:12px;background:var(--code-bg);color:var(--code-text);font:13px/1.7 "JetBrains Mono",monospace;padding:14px 16px;overflow-x:auto;border:1px solid var(--code-border)}
+  .term .d{color:var(--code-dim)}.term .g{color:var(--code-ok)}.term .y{color:var(--code-warn)}
   .term pre{margin:0;white-space:pre}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;transition:.25s;pointer-events:none;z-index:9}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--text-primary);color:var(--surface-page);padding:10px 16px;border-radius:10px;font-size:14px;transition:.25s;pointer-events:none;z-index:9}
   .toast.on{opacity:1;transform:translate(-50%,0)}
-  .keys{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(4px);display:none;place-items:center;z-index:8;padding:20px}
+  .keys{position:fixed;inset:0;background:color-mix(in srgb,var(--surface-page) 70%,transparent);backdrop-filter:blur(4px);display:none;place-items:center;z-index:8;padding:20px}
   .keys.on{display:grid}
-  .keys>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;width:min(360px,100%)}
+  .keys>div{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:14px;padding:22px 24px;width:min(360px,100%)}
   .keys h3{font-size:18px;margin-bottom:8px}
   .keys p{display:flex;justify-content:space-between;gap:12px;margin:8px 0;font-size:15px}
   .ball{position:fixed;bottom:40px;left:-60px;z-index:9;pointer-events:none;width:44px;height:44px}

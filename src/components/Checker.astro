@@ -74,26 +74,26 @@
 
 <style>
   .tool{max-width:1000px;margin:0 auto;padding:56px max(20px,4vw) 0}
-  .box{border:1px solid var(--line);border-radius:16px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
+  .box{border:1px solid var(--card-border);border-radius:var(--card-radius);background:var(--card-bg);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
   .in,.out{padding:22px}
-  .out{border-left:1px solid var(--line);background:color-mix(in srgb,var(--panel) 85%,var(--bg))}
+  .out{border-left:1px solid var(--border-subtle);background:color-mix(in srgb,var(--surface-raised) 85%,var(--surface-page))}
   .box h3{font-size:20px;font-weight:600}
-  .sub{color:var(--mute);font-size:14px;margin:6px 0 14px}
+  .sub{color:var(--text-secondary);font-size:14px;margin:6px 0 14px}
   .sr{position:absolute;left:-9999px}
-  textarea{width:100%;min-height:170px;resize:vertical;font:15px/1.55 "JetBrains Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--border-control);border-radius:10px;padding:12px}
+  textarea{width:100%;min-height:170px;resize:vertical;font:15px/1.55 "JetBrains Mono",monospace;color:var(--input-text);background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-md);padding:12px}
   .pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .pre :global(button){min-height:36px;font:inherit;font-size:13px;padding:0 12px;border-radius:999px;border:1px solid var(--border-control);background:transparent;color:var(--ink);cursor:pointer}
-  .pre :global(button:hover){border-color:var(--acc)}
+  .pre :global(button){min-height:36px;font:inherit;font-size:13px;padding:0 12px;border-radius:var(--pill-radius);border:1px solid var(--button-border);background:transparent;color:var(--text-primary);cursor:pointer}
+  .pre :global(button:hover){border-color:var(--border-focus)}
   .score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
   .score strong{font:700 clamp(40px,6vw,56px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em}
-  .score span{color:var(--mute);font-size:14px}
+  .score span{color:var(--text-secondary);font-size:14px}
   .rows{list-style:none;margin:0;padding:0}
-  .rows :global(li){display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+  .rows :global(li){display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--border-subtle);font-size:14px;line-height:1.45}
   .rows :global(.v){font:500 12px "JetBrains Mono",monospace;padding:3px 0;border-radius:5px;text-align:center;align-self:start;white-space:nowrap}
-  .rows :global(.v.PASS){color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
-  .rows :global(.v.PARTIAL){color:var(--part);background:color-mix(in srgb,var(--part) 16%,transparent)}
-  .rows :global(.v.MISSING){color:var(--miss);background:color-mix(in srgb,var(--miss) 14%,transparent)}
+  .rows :global(.v.PASS){color:var(--status-pass);background:color-mix(in srgb,var(--status-pass) var(--badge-tint),transparent)}
+  .rows :global(.v.PARTIAL){color:var(--status-partial);background:color-mix(in srgb,var(--status-partial) 16%,transparent)}
+  .rows :global(.v.MISSING){color:var(--status-missing);background:color-mix(in srgb,var(--status-missing) var(--badge-tint),transparent)}
   .rows :global(b){font-weight:600;display:block}
-  .rows :global(em){font-style:normal;color:var(--mute)}
-  @media(max-width:720px){.box{grid-template-columns:minmax(0,1fr)}.out{border-left:0;border-top:1px solid var(--line)}}
+  .rows :global(em){font-style:normal;color:var(--text-secondary)}
+  @media(max-width:720px){.box{grid-template-columns:minmax(0,1fr)}.out{border-left:0;border-top:1px solid var(--border-subtle)}}
 </style>

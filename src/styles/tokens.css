@@ -18,10 +18,14 @@
   --stone-500: #8f877e;
   --stone-600: #6b645d;
   --stone-800: #26221f;
+  --stone-850: #2a2522;
   --stone-900: #151210;
+  --stone-925: #0f0d0c;
   --stone-950: #0c0a09;
   --ink-light: #171412;
   --ink-dark: #ece8e3;
+  --paper-code: #e6e1db;
+  --stone-code-dim: #8a8178;
 
   /* Accent and status colours */
   --cobalt-600: #2447e6;
@@ -88,14 +92,39 @@
   --status-partial: light-dark(var(--amber-800), var(--amber-400));
   --status-missing: light-dark(var(--red-700), var(--red-400));
 
-  /* ---------- Old names, kept until components move to the names above ---------- */
-  --bg: var(--surface-page);
-  --ink: var(--text-primary);
-  --mute: var(--text-secondary);
-  --line: var(--border-subtle);
-  --panel: var(--surface-raised);
-  --acc: var(--interactive-primary);
-  --ok: var(--status-pass);
-  --part: var(--status-partial);
-  --miss: var(--status-missing);
+  /* Code and terminal blocks stay dark in both themes */
+  --surface-code: var(--stone-925);
+  --border-code: var(--stone-850);
+  --text-code: var(--paper-code);
+  --text-code-dim: var(--stone-code-dim);
+
+  /* ---------- 3. Components ---------- */
+
+  --button-bg: var(--surface-raised);
+  --button-text: var(--text-primary);
+  --button-border: var(--border-control);
+  --button-radius: var(--radius-md);
+  --button-primary-bg: var(--text-primary);
+  --button-primary-text: var(--surface-page);
+  --button-primary-bg-hover: var(--interactive-primary);
+  --button-primary-text-hover: var(--text-on-accent);
+
+  --input-bg: var(--surface-page);
+  --input-text: var(--text-primary);
+  --input-border: var(--border-control);
+  --input-focus: var(--border-focus);
+
+  --card-bg: var(--surface-raised);
+  --card-border: var(--border-subtle);
+  --card-radius: var(--radius-lg);
+
+  --pill-radius: var(--radius-full);
+  --badge-tint: 14%;
+
+  --code-bg: var(--surface-code);
+  --code-border: var(--border-code);
+  --code-text: var(--text-code);
+  --code-dim: var(--text-code-dim);
+  --code-ok: var(--green-400);
+  --code-warn: var(--amber-400);
 }
