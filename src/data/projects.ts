@@ -66,6 +66,9 @@ export const projects: Project[] = [
     ],
     stack: ['Python', 'Flask', 'ChromaDB', 'pytest', 'Docker', 'Google Cloud Run'],
     demo: 'https://gdpr-compliance-checker-618337916902.us-central1.run.app',
+    video: '/videos/gradr.mp4',
+    poster: '/videos/gradr.jpg',
+    videoCaption: "Recorded on the live app: checking Basecamp's privacy policy against 47 requirements, then opening the evidence for one finding (waiting cut).",
     github: 'https://github.com/Moiz-36/compliance_scorer',
   },
   {
@@ -85,7 +88,10 @@ export const projects: Project[] = [
       'Found and fixed an access-control gap (Supabase Row Level Security) that made customer reports world-readable.',
     ],
     stack: ['Python', 'FastAPI', 'Supabase', 'Next.js', 'Google Cloud Run'],
-    demo: 'https://founders-radar-bpr6axidl-mmoizmaredia-7856.vercel.app',
+    demo: 'https://founders-radar-mmoizmaredia-7856.vercel.app',
+    video: '/videos/founders-radar.mp4',
+    poster: '/videos/founders-radar.jpg',
+    videoCaption: 'Recorded on the live app: the public landing page. Reports sit behind a login.',
     github: 'https://github.com/Moiz-36/Founders-Radar',
   },
   {
@@ -104,7 +110,11 @@ export const projects: Project[] = [
     ],
     results: ['Deployed on Render with a PostgreSQL database on Supabase.'],
     stack: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL'],
+    demo: 'https://wandersafe-gf7l.onrender.com',
     github: 'https://github.com/Moiz-36/WanderSafe',
+    video: '/videos/wandersafe.mp4',
+    poster: '/videos/wandersafe.jpg',
+    videoCaption: 'Recorded on the live app: the public landing page. Free hosting, so the first visit can take up to a minute to wake up.',
   },
 ];
 
