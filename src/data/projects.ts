@@ -1,0 +1,127 @@
+// All project content lives here. Add a new project by adding one object;
+// the home page card and its own page at /projects/<slug> are built from it.
+
+export type Status = 'building' | 'demo' | 'shipped';
+
+export interface Project {
+  slug: string;
+  name: string;
+  status: Status;
+  when: string;
+  summary: string; // one or two sentences for the home page card
+  problem: string;
+  built: string[];
+  results: string[];
+  stack: string[];
+  demo?: string;
+  github: string;
+  terminal?: string; // optional terminal-style preview (HTML, written by you)
+}
+
+export const projects: Project[] = [
+  {
+    slug: 'erasure-proof',
+    name: 'Erasure Proof',
+    status: 'building',
+    when: 'November 2026 – present',
+    summary:
+      "When a person asks a company to delete their data, it also has to leave the company's RAG system. Erasure Proof finds every trace, erases it and writes a tamper-evident deletion report that proves it.",
+    problem:
+      "Under GDPR Article 17, a person can ask a company to erase their data. In a RAG system that data is spread across chunks, embeddings, caches and paraphrases, and a standard delete misses most of it.",
+    built: [
+      'An open-source Python library and command line tool that finds one person\'s data across a RAG system, erases it and proves the deletion.',
+      'A tamper-evident deletion report that can be checked later with a verify command.',
+      'Runs fully locally, so no personal data goes to third parties.',
+    ],
+    results: [
+      "Measured the baseline: after a standard metadata delete, 57% of a person's appearances were still stored, and every probe query still retrieved them.",
+      '48 automated tests.',
+      'Public release planned for January 2027.',
+    ],
+    stack: ['Python', 'Qdrant', 'sentence-transformers', 'Ollama', 'Typer', 'pytest', 'Docker'],
+    github: 'https://github.com/Moiz-36/erasure-proof',
+    terminal: `<span class="d">$</span> erasure-proof find --subject "jane.doe@example.com"
+<span class="d">  scanning 2,000 documents ...</span>
+  found <span class="y">14 chunks</span> in 3 collections, <span class="y">2 paraphrases</span>
+<span class="d">$</span> erasure-proof erase --apply --ticket DSR-1042
+  erased 16 items · report written
+<span class="d">$</span> erasure-proof verify-report report.json
+  <span class="g">PASS</span>  no trace of subject in retrieval results`,
+  },
+  {
+    slug: 'gradr',
+    name: 'Gradr',
+    status: 'shipped',
+    when: 'July 2026',
+    summary:
+      "Scores a website's privacy policy against 47 GDPR requirements and shows the exact passage behind each verdict. The box at the top of this site is a small preview of it.",
+    problem:
+      'Privacy policies are long, and checking one by hand against every GDPR requirement takes hours. Most small companies never do it.',
+    built: [
+      'Turned 47 GDPR requirements across 7 categories into automated checks with an overall score.',
+      'Finds the policy from a homepage, checks it sentence by sentence and shows the exact passage behind each verdict.',
+      'Deletes each uploaded policy\'s index after the check.',
+    ],
+    results: [
+      'Shipped as a Docker container on Google Cloud Run.',
+      'Covered by a pytest suite.',
+    ],
+    stack: ['Python', 'Flask', 'ChromaDB', 'pytest', 'Docker', 'Google Cloud Run'],
+    demo: 'https://gdpr-compliance-checker-618337916902.us-central1.run.app',
+    github: 'https://github.com/Moiz-36/compliance_scorer',
+  },
+  {
+    slug: 'founders-radar',
+    name: "Founder's Radar",
+    status: 'shipped',
+    when: 'April 2026',
+    summary:
+      "An AI pipeline that watches a startup's market (competitor changes, hiring signals and news) and turns it into a written report. A validator checks every model claim against the data before it is trusted.",
+    problem:
+      'Founders need to know what their competitors are doing, but tracking websites, job posts and news by hand does not scale.',
+    built: [
+      "An AI market-intelligence pipeline that tracks a startup's competitive landscape and delivers a written report with charts.",
+      'A validator that checks every large language model claim against the actual data before it is trusted, and logs failures instead of dropping them.',
+    ],
+    results: [
+      'Found and fixed an access-control gap (Supabase Row Level Security) that made customer reports world-readable.',
+    ],
+    stack: ['Python', 'FastAPI', 'Supabase', 'Next.js', 'Google Cloud Run'],
+    demo: 'https://founders-radar-bpr6axidl-mmoizmaredia-7856.vercel.app',
+    github: 'https://github.com/Moiz-36/Founders-Radar',
+  },
+  {
+    slug: 'wandersafe',
+    name: 'WanderSafe',
+    status: 'shipped',
+    when: 'Personal project',
+    summary:
+      'A travel companion for solo trips: trip planning, live safety data from official travel advisories, an AI travel assistant and expense splitting.',
+    problem:
+      'Solo travellers check safety advisories, plan routes and split costs in different apps. WanderSafe puts them in one place.',
+    built: [
+      'Built it alone, from database to interface.',
+      'Trip planning with live safety data and official government travel advisories.',
+      'An AI travel assistant and expense splitting.',
+    ],
+    results: ['Deployed on Render with a PostgreSQL database on Supabase.'],
+    stack: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL'],
+    github: 'https://github.com/Moiz-36/WanderSafe',
+  },
+];
+
+export const more = [
+  { name: 'World Cup 2026 predictions', url: 'https://github.com/Moiz-36/WorldCup_2026' },
+  { name: 'F1 predictor', url: 'https://github.com/Moiz-36/F1-Predictor-Engine' },
+  { name: '3D watch viewer', url: 'https://github.com/Moiz-36/3D-Watch' },
+  { name: 'Expedia Looker dashboard', url: 'https://github.com/Moiz-36/expedia-data-dashboard-looker' },
+];
+
+export const site = {
+  name: 'Moiz Mansoor',
+  email: 'mmoizmaredia@gmail.com',
+  github: 'https://github.com/Moiz-36',
+  linkedin: 'https://www.linkedin.com/in/moiz-mansoor-489b232b7',
+  behance: 'https://www.behance.net/moizmansoor7',
+  cv: '/Moiz_Mansoor_CV.pdf',
+};

@@ -1,0 +1,99 @@
+---
+// Browser-only preview of Gradr. Simple keyword rules, no server needed.
+// To connect the real Gradr later, replace run() with a fetch() to its API.
+---
+<section class="tool" id="try" aria-labelledby="tryh">
+  <div class="box">
+    <div class="in">
+      <h3 id="tryh">Try Gradr</h3>
+      <p class="sub">Paste a few lines from a privacy policy. Each GDPR requirement is checked as you type.</p>
+      <label for="policy" class="sr">Privacy policy text</label>
+      <textarea id="policy" spellcheck="false"></textarea>
+      <div class="pre" id="presets"></div>
+    </div>
+    <div class="out" aria-live="polite">
+      <div class="score"><strong id="sc">0/6</strong><span>requirements covered</span></div>
+      <ul class="rows" id="rows"></ul>
+    </div>
+  </div>
+  <p class="note">Browser preview with simple keyword rules. The full Gradr checks 47 GDPR requirements sentence by sentence. <a href="https://gdpr-compliance-checker-618337916902.us-central1.run.app">Open the full Gradr</a></p>
+</section>
+
+<script>
+  const REQ = [
+    { n: 'Lawful basis', why: 'Article 6: the policy names why it may process data',
+      pass: /\b(consent|legitimate interest|performance of (a|the) contract|legal obligation|article 6|art\. ?6)/i,
+      part: /\b(we (may )?(use|process)|in order to|for the purpose)/i },
+    { n: 'Retention period', why: 'Article 13(2)(a): how long data is kept',
+      pass: /\b(retain|keep|store|delete)\w*\b[^.]{0,60}\b\d+\s*(day|week|month|year)s?/i,
+      part: /\b(as long as (is )?necessary|for a reasonable period|retain|retention)/i },
+    { n: 'Data subject rights', why: 'Articles 15 to 22: access, correction, erasure',
+      pass: /\b(right (of|to) (access|erasure|rectification|portability|object))|\b(access, (correct|rectif)\w*,? (and|or) (delete|erase))/i,
+      part: /\b(contact us to (update|delete|change)|request (a copy|deletion))/i },
+    { n: 'Recipients named', why: 'Article 13(1)(e): who receives the data',
+      pass: /\b(processors?|recipients?)\b[^.]{0,80}\b(such as|including|namely|:)/i,
+      part: /\b(third[- ]part(y|ies)|partners|share)/i },
+    { n: 'International transfers', why: 'Chapter V: safeguards outside the EU',
+      pass: /\b(standard contractual clauses|adequacy decision|binding corporate rules)/i,
+      part: /\b(outside (the )?(eu|eea|european)|transfer\w* (to|outside)|united states)/i },
+    { n: 'Contact or DPO', why: 'Article 13(1)(a)-(b): who to contact',
+      pass: /\b(data protection officer|dpo)\b|@[a-z0-9-]+\.[a-z]{2,}/i,
+      part: /\b(contact us|get in touch)/i },
+  ];
+  const EX = [
+    ['Vague policy', 'We collect your information to improve our services. We may share data with trusted partners and keep it for as long as necessary. Contact us with any questions.'],
+    ['Strong policy', 'We process your email address on the basis of your consent (Article 6(1)(a) GDPR). We delete account data 24 months after your last login. You have the right of access, rectification and erasure. Our processors, such as Stripe and AWS, receive only what they need. Transfers to the United States rely on standard contractual clauses. Our data protection officer is reachable at privacy@example.com.'],
+    ['Somewhere between', 'We use your data in order to deliver orders and retain it for 6 years for tax reasons. We share data with third parties for delivery. You may request a copy of your data. Contact us at support@example.com.'],
+  ];
+  const ta = document.getElementById('policy') as HTMLTextAreaElement;
+  const rows = document.getElementById('rows')!;
+  const sc = document.getElementById('sc')!;
+  const presets = document.getElementById('presets')!;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  const run = () => {
+    const t = ta.value;
+    let ok = 0;
+    rows.innerHTML = REQ.map((r) => {
+      const v = r.pass.test(t) ? 'PASS' : r.part.test(t) ? 'PARTIAL' : 'MISSING';
+      if (v === 'PASS') ok++;
+      return `<li><span class="v ${v}">${v}</span><div><b>${esc(r.n)}</b><em>${esc(r.why)}</em></div></li>`;
+    }).join('');
+    sc.textContent = ok + '/' + REQ.length;
+  };
+  presets.innerHTML = EX.map((e, i) => `<button type="button" data-i="${i}">${esc(e[0])}</button>`).join('');
+  presets.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    ta.value = EX[Number(b.dataset.i)][1];
+    run();
+  });
+  ta.addEventListener('input', run);
+  ta.value = EX[0][1];
+  run();
+</script>
+
+<style>
+  .tool{max-width:1000px;margin:0 auto;padding:56px max(20px,4vw) 0}
+  .box{border:1px solid var(--line);border-radius:16px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
+  .in,.out{padding:22px}
+  .out{border-left:1px solid var(--line);background:color-mix(in srgb,var(--panel) 85%,var(--bg))}
+  .box h3{font-size:20px;font-weight:600}
+  .sub{color:var(--mute);font-size:14px;margin:6px 0 14px}
+  .sr{position:absolute;left:-9999px}
+  textarea{width:100%;min-height:170px;resize:vertical;font:15px/1.55 "JetBrains Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pre :global(button){min-height:36px;font:inherit;font-size:13px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+  .pre :global(button:hover){border-color:var(--acc)}
+  .score{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+  .score strong{font:700 clamp(40px,6vw,56px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em}
+  .score span{color:var(--mute);font-size:14px}
+  .rows{list-style:none;margin:0;padding:0}
+  .rows :global(li){display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+  .rows :global(.v){font:500 12px "JetBrains Mono",monospace;padding:3px 0;border-radius:5px;text-align:center;align-self:start;white-space:nowrap}
+  .rows :global(.v.PASS){color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+  .rows :global(.v.PARTIAL){color:var(--part);background:color-mix(in srgb,var(--part) 16%,transparent)}
+  .rows :global(.v.MISSING){color:var(--miss);background:color-mix(in srgb,var(--miss) 14%,transparent)}
+  .rows :global(b){font-weight:600;display:block}
+  .rows :global(em){font-style:normal;color:var(--mute)}
+  @media(max-width:720px){.box{grid-template-columns:minmax(0,1fr)}.out{border-left:0;border-top:1px solid var(--line)}}
+</style>

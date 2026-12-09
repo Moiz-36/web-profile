@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Checker from '../components/Checker.astro';
+import { projects, more, site } from '../data/projects';
+---
+<Base
+  title="Moiz Mansoor"
+  description="Computer Science student in Berlin who builds LLM tools that fit into the systems companies already run."
+>
+  <header class="wrap">
+    <h1 class="name">Moiz Mansoor</h1>
+    <p class="tag">I build <b>LLM tools that fit into the systems companies already run</b>.</p>
+    <p class="avail">Computer Science student at SRH University Berlin. Available 20 hours a week as a working student now, and full-time for my internship from March 2027.</p>
+    <div class="btns">
+      <button class="btn pri" type="button" data-copy-email>Copy email</button>
+      <a class="btn" href={site.github}>GitHub</a>
+      <a class="btn" href={site.linkedin}>LinkedIn</a>
+      <a class="btn" href={site.cv}>CV (PDF)</a>
+    </div>
+    <p class="hint">{site.email} · press <kbd>?</kbd> for shortcuts</p>
+  </header>
+
+  <Checker />
+
+  <section class="wrap" id="projects" aria-labelledby="ph2">
+    <h2 id="ph2">Projects</h2>
+    <ul class="proj">
+      {projects.map((p) => (
+        <li>
+          <div class="ph">
+            <h3><a href={`/projects/${p.slug}`}>{p.name}</a></h3>
+            <span class={`st ${p.status}`}>{p.status}</span>
+          </div>
+          <p>{p.summary}</p>
+          <div class="stack">{p.stack.join(' · ')}</div>
+          <div class="links">
+            <a href={`/projects/${p.slug}`}>Read more</a>
+            {p.demo && <a href={p.demo}>Live Demo</a>}
+            <a href={p.github}>GitHub</a>
+          </div>
+          {p.terminal && (
+            <>
+              <div class="term" aria-label="Example command line session"><pre set:html={p.terminal} /></div>
+              <p class="note">Illustrative session; real output is in the repository's demo.</p>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+    <p class="more">
+      Also on GitHub:{' '}
+      {more.map((m, i) => (
+        <>
+          <a href={m.url}>{m.name}</a>{i < more.length - 1 ? ', ' : '.'}
+        </>
+      ))}
+    </p>
+  </section>
+
+  <section class="wrap" id="also" aria-labelledby="ah2">
+    <h2 id="ah2">Also</h2>
+    <ul class="also">
+      <li><span>Why Berlin</span><div>I could have continued my studies in the United States with family close by. I moved to Europe on my own instead, to build something myself.</div></li>
+      <li><span>2020 – 2024</span><div>Led a small media team in Karachi with two friends. More than 20 clients, from events to long-term corporate work. Planning, shooting, editing and keeping clients happy.</div></li>
+      <li><span>Volunteering</span><div>Organised 5 youth camps with 100+ participants and 20+ volunteers for the AKDN Ismaili community, from concept to logistics.</div></li>
+      <li><span>Since 2024</span><div>Operations support at LifeX in Berlin: customer care and hospitality.</div></li>
+      <li><span>Off screen</span><div>Photography and video. Some of it is on <a href={site.behance}>Behance</a>.</div></li>
+    </ul>
+  </section>
+
+  <footer class="wrap" id="contact">
+    <h2>Contact</h2>
+    <p class="cta">Open to working student and internship roles in Berlin from March 2027.</p>
+    <div class="btns">
+      <button class="btn pri" type="button" data-copy-email>Copy email</button>
+      <a class="btn" href={site.linkedin}>LinkedIn</a>
+      <a class="btn" href={site.github}>GitHub</a>
+      <a class="btn" href={site.cv}>CV (PDF)</a>
+    </div>
+    <p class="hint">{site.email}</p>
+    <div class="foot"><span>Berlin</span><span>English, Urdu, German (A2, improving)</span></div>
+  </footer>
+</Base>
+
+<style>
+  header{padding-top:clamp(48px,9vw,104px)}
+  .name{font-size:clamp(36px,6vw,52px);font-weight:700}
+  .tag{font-size:clamp(19px,2.6vw,23px);font-family:"Inter Tight",sans-serif;font-weight:500;margin:14px 0 0;max-width:30ch;text-wrap:balance}
+  .tag b{font-weight:600;color:var(--acc)}
+  .avail{color:var(--mute);margin:14px 0 0;max-width:56ch}
+  .proj{list-style:none;margin:0;padding:0}
+  .proj>li{border-top:1px solid var(--line);padding:24px 0}
+  .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+  .ph h3{font-size:22px;font-weight:600}
+  .ph h3 a{text-decoration:none}
+  .proj p{margin:8px 0 0;max-width:62ch}
+  .more{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:18px}
+  .also{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .also li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;border-top:1px solid var(--line);padding-top:14px}
+  .also span{color:var(--mute);font-size:14px}
+  footer{padding:64px 0 48px}
+  .cta{font:600 clamp(24px,3.4vw,32px)/1.15 "Inter Tight",sans-serif;letter-spacing:-.02em;max-width:22ch;margin:0 0 18px;text-wrap:balance}
+  .foot{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mute);font-size:14px;margin-top:36px;border-top:1px solid var(--line);padding-top:18px}
+  @media(max-width:600px){.also li{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>

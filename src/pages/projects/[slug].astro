@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects, site } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const i = projects.findIndex((x) => x.slug === p.slug);
+const next = projects[(i + 1) % projects.length];
+---
+<Base title={`${p.name} · Moiz Mansoor`} description={p.summary}>
+  <main class="wrap">
+    <a class="back" href="/#projects">← All projects</a>
+    <div class="ph">
+      <h1>{p.name}</h1>
+      <span class={`st ${p.status}`}>{p.status}</span>
+    </div>
+    <p class="when">{p.when}</p>
+    <p class="lead">{p.summary}</p>
+    <div class="links">
+      {p.demo && <a class="btn pri" href={p.demo}>Live Demo</a>}
+      <a class="btn" href={p.github}>GitHub</a>
+    </div>
+
+    {p.terminal && (
+      <>
+        <div class="term" aria-label="Example command line session"><pre set:html={p.terminal} /></div>
+        <p class="note">Illustrative session; real output is in the repository's demo.</p>
+      </>
+    )}
+
+    <section>
+      <h2>The problem</h2>
+      <p>{p.problem}</p>
+    </section>
+    <section>
+      <h2>What I built</h2>
+      <ul>{p.built.map((b) => <li>{b}</li>)}</ul>
+    </section>
+    <section>
+      <h2>Results</h2>
+      <ul>{p.results.map((r) => <li>{r}</li>)}</ul>
+    </section>
+    <section>
+      <h2>Stack</h2>
+      <p class="chips">{p.stack.map((s) => <span>{s}</span>)}</p>
+    </section>
+
+    <nav class="nextp">
+      <span>Next project</span>
+      <a href={`/projects/${next.slug}`}>{next.name} →</a>
+    </nav>
+    <p class="hint">Questions about this project? <button class="linkbtn" type="button" data-copy-email>Copy my email</button> ({site.email})</p>
+  </main>
+</Base>
+
+<style>
+  main{padding:48px 0 64px}
+  .back{font-size:14px;color:var(--mute);text-decoration:none}
+  .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-top:28px}
+  h1{font-size:clamp(34px,5.5vw,48px);font-weight:700}
+  .when{color:var(--mute);margin:8px 0 0;font-size:15px}
+  .lead{font-size:clamp(18px,2.4vw,21px);line-height:1.5;margin:18px 0 0;max-width:60ch}
+  .links .btn{font-size:15px}
+  section{padding-top:40px}
+  section p,section ul{margin:0;max-width:62ch}
+  ul{padding-left:20px}
+  li{margin:6px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips span{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;background:var(--panel)}
+  .nextp{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:56px;padding-top:18px;border-top:1px solid var(--line)}
+  .nextp span{color:var(--mute);font-size:14px}
+  .nextp a{font-weight:600;font-family:"Inter Tight",sans-serif;font-size:18px}
+  .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+</style>
