@@ -15,6 +15,7 @@
   --stone-50: #fbfaf8;
   --stone-200: #e4dfd8;
   --stone-400: #9c948b;
+  --stone-500: #8f877e;
   --stone-600: #6b645d;
   --stone-800: #26221f;
   --stone-900: #151210;
@@ -27,7 +28,7 @@
   --cobalt-300: #7d95ff;
   --green-700: #11803f;
   --green-400: #4cc27a;
-  --amber-700: #a86400;
+  --amber-800: #9a5c00;
   --amber-400: #f0b04a;
   --red-700: #c4261b;
   --red-400: #ff6b5e;
@@ -77,10 +78,14 @@
   --text-primary: light-dark(var(--ink-light), var(--ink-dark));
   --text-secondary: light-dark(var(--stone-600), var(--stone-400));
   --border-subtle: light-dark(var(--stone-200), var(--stone-800));
+  /* Borders that show where to click or type: at least 3:1 against the page */
+  --border-control: light-dark(var(--stone-500), var(--stone-600));
   --border-focus: light-dark(var(--cobalt-600), var(--cobalt-300));
   --interactive-primary: light-dark(var(--cobalt-600), var(--cobalt-300));
+  /* Text on an interactive-primary background */
+  --text-on-accent: light-dark(var(--stone-0), var(--stone-950));
   --status-pass: light-dark(var(--green-700), var(--green-400));
-  --status-partial: light-dark(var(--amber-700), var(--amber-400));
+  --status-partial: light-dark(var(--amber-800), var(--amber-400));
   --status-missing: light-dark(var(--red-700), var(--red-400));
 
   /* ---------- Old names, kept until components move to the names above ---------- */

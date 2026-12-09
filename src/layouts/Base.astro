@@ -80,9 +80,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   h2{font-size:15px;font-weight:600;color:var(--mute);margin-bottom:18px}
   :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
   .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-  .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-decoration:none;font-weight:500;font-size:15px;cursor:pointer;color:var(--ink);font-family:inherit}
+  .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--border-control);border-radius:10px;background:var(--panel);text-decoration:none;font-weight:500;font-size:15px;cursor:pointer;color:var(--ink);font-family:inherit}
   .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .btn.pri:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+  .btn.pri:hover{background:var(--acc);border-color:var(--acc);color:var(--text-on-accent)}
   .btn:hover{border-color:var(--acc)}
   .hint{font-size:13px;color:var(--mute);margin-top:14px}
   kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--panel)}
