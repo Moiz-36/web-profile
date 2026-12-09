@@ -15,7 +15,9 @@ export interface Project {
   stack: string[];
   demo?: string;
   github: string;
-  terminal?: string; // optional terminal-style preview (HTML, written by you)
+  video?: string; // screen recording in public/videos
+  poster?: string; // still frame shown before the video plays
+  videoCaption?: string;
 }
 
 export const projects: Project[] = [
@@ -40,13 +42,9 @@ export const projects: Project[] = [
     ],
     stack: ['Python', 'Qdrant', 'sentence-transformers', 'Ollama', 'Typer', 'pytest', 'Docker'],
     github: 'https://github.com/Moiz-36/erasure-proof',
-    terminal: `<span class="d">$</span> erasure-proof find --subject "jane.doe@example.com"
-<span class="d">  scanning 2,000 documents ...</span>
-  found <span class="y">14 chunks</span> in 3 collections, <span class="y">2 paraphrases</span>
-<span class="d">$</span> erasure-proof erase --apply --ticket DSR-1042
-  erased 16 items · report written
-<span class="d">$</span> erasure-proof verify-report report.json
-  <span class="g">PASS</span>  no trace of subject in retrieval results`,
+    video: '/videos/erasure-proof.mp4',
+    poster: '/videos/erasure-proof.jpg',
+    videoCaption: 'Real output on the synthetic dataset: find, erase and verify one person, then check the deletion report.',
   },
   {
     slug: 'gradr',

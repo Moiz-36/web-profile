@@ -23,11 +23,11 @@ const next = projects[(i + 1) % projects.length];
       <a class="btn" href={p.github}>GitHub</a>
     </div>
 
-    {p.terminal && (
-      <>
-        <div class="term" aria-label="Example command line session"><pre set:html={p.terminal} /></div>
-        <p class="note">Illustrative session; real output is in the repository's demo.</p>
-      </>
+    {p.video && (
+      <figure class="vid">
+        <video src={p.video} poster={p.poster} controls muted loop playsinline preload="metadata" aria-label={`${p.name} screen recording`}></video>
+        {p.videoCaption && <figcaption class="note">{p.videoCaption}</figcaption>}
+      </figure>
     )}
 
     <section>

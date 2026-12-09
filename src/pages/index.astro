@@ -38,11 +38,11 @@ import { projects, more, site } from '../data/projects';
             {p.demo && <a href={p.demo}>Live Demo</a>}
             <a href={p.github}>GitHub</a>
           </div>
-          {p.terminal && (
-            <>
-              <div class="term" aria-label="Example command line session"><pre set:html={p.terminal} /></div>
-              <p class="note">Illustrative session; real output is in the repository's demo.</p>
-            </>
+          {p.video && (
+            <figure class="vid">
+              <video src={p.video} poster={p.poster} autoplay muted loop playsinline preload="metadata" aria-label={`${p.name} screen recording`}></video>
+              {p.videoCaption && <figcaption class="note">{p.videoCaption}</figcaption>}
+            </figure>
           )}
         </li>
       ))}
