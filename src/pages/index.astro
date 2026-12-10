@@ -78,7 +78,7 @@ import { projects, more, site } from '../data/projects';
       <a class="btn" href={site.cv}>CV (PDF)</a>
     </div>
     <p class="hint">{site.email}</p>
-    <div class="foot"><span>Berlin</span><span>English, Urdu, German (A2, improving)</span></div>
+    <div class="foot"><span>Berlin</span><span>English, Urdu, German (A2, improving)</span><button class="pen-open" type="button" data-open-penalty>Take a penalty</button></div>
   </footer>
 </Base>
 
@@ -101,5 +101,7 @@ import { projects, more, site } from '../data/projects';
   footer{padding-block:var(--space-16) var(--space-12)}
   .cta{font:600 var(--display-md)/1.15 var(--font-display);letter-spacing:-.02em;max-width:22ch;margin:0 0 var(--space-5);text-wrap:balance}
   .foot{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5);color:var(--text-secondary);font-size:var(--text-sm);margin-top:var(--space-10);border-top:1px solid var(--border-subtle);padding-top:var(--space-5)}
+  .pen-open{margin-left:auto;background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
+  .pen-open:hover{color:var(--interactive-primary)}
   @media(max-width:600px){.also li{grid-template-columns:minmax(0,1fr);gap:2px}}
 </style>

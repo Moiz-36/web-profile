@@ -1,6 +1,7 @@
 ---
 import { site } from '../data/projects';
 import '../styles/tokens.css';
+import Penalty from '../components/Penalty.astro';
 
 interface Props {
   title: string;
@@ -36,11 +37,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <p><span>Copy email</span><kbd>e</kbd></p>
       <p><span>Try Gradr</span><kbd>t</kbd></p>
       <p><span>Projects</span><kbd>p</kbd></p>
-      <p><span>Something for football fans</span><kbd>g</kbd></p>
+      <p><span>Take a penalty</span><kbd>g</kbd></p>
       <p><span>Close</span><kbd>esc</kbd></p>
     </div>
   </div>
-  <svg class="ball" id="ball" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="var(--stone-0)" stroke="var(--ink-light)" stroke-width="2"/><polygon points="22,13 30,19 27,28 17,28 14,19" fill="var(--ink-light)"/><path d="M22 13V3M30 19l9-4M27 28l6 8M17 28l-6 8M14 19l-9-4" stroke="var(--ink-light)" stroke-width="2"/></svg>
+  <Penalty />
 
   <script define:vars={{ EMAIL: site.email }}>
     const toast = document.getElementById('toast');
@@ -50,8 +51,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     document.querySelectorAll('[data-copy-email]').forEach((b) => b.addEventListener('click', copy));
 
     const keys = document.getElementById('keys');
-    const ball = document.getElementById('ball');
-    const goal = () => { ball.classList.remove('go'); void ball.getBoundingClientRect(); ball.classList.add('go'); say('GOAL! (World Cup 2026 predictions are on GitHub)'); };
     keys.addEventListener('click', (e) => { if (e.target === keys) keys.classList.remove('on'); });
     const go = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView(); else location.href = '/#' + id; };
     document.addEventListener('keydown', (e) => {
@@ -62,7 +61,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       else if (k === 'e') copy();
       else if (k === 't') { go('try'); document.getElementById('policy')?.focus({ preventScroll: true }); }
       else if (k === 'p') go('projects');
-      else if (k === 'g') { keys.classList.remove('on'); goal(); }
     });
   </script>
 </body>
@@ -103,8 +101,5 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   .keys>div{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:var(--space-6) var(--space-6);width:min(360px,100%)}
   .keys h3{font-size:var(--text-lg);margin-bottom:var(--space-2)}
   .keys p{display:flex;justify-content:space-between;gap:var(--space-3);margin:var(--space-2) 0;font-size:var(--text-base)}
-  .ball{position:fixed;bottom:40px;left:-60px;z-index:9;pointer-events:none;width:44px;height:44px}
-  .ball.go{animation:kick 1.4s cubic-bezier(.3,.6,.4,1) forwards}
-  @keyframes kick{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(50vw,-40vh) rotate(540deg)}100%{transform:translate(calc(100vw + 120px),-6vh) rotate(1080deg)}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>

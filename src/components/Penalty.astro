@@ -1,0 +1,172 @@
+---
+// Penalty shootout easter egg. Open with the "g" key or the footer button.
+// The goal is split into 6 boxes. The keeper secretly blocks one random box per shot.
+---
+<div class="pen" id="pen" role="dialog" aria-modal="true" aria-labelledby="pen-title" hidden>
+  <div class="pen-card">
+    <div class="pen-head">
+      <h3 id="pen-title">Take a penalty</h3>
+      <span class="pen-score" id="pen-score">0 / 0</span>
+      <button class="pen-x" type="button" id="pen-close" aria-label="Close">×</button>
+    </div>
+    <p class="pen-hint" id="pen-msg">Pick a spot. The keeper guards one of the six.</p>
+
+    <div class="pitch" id="pitch">
+      <div class="goal" id="goal">
+        <div class="net" aria-hidden="true"></div>
+        <div class="grid" id="grid">
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <button type="button" class="cell" data-cell={n} aria-label={`Shoot at ${['top left', 'top centre', 'top right', 'bottom left', 'bottom centre', 'bottom right'][n - 1]}`}>
+              <span class="num">{n}</span>
+              <span class="glove" aria-hidden="true"></span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="spot" aria-hidden="true"></div>
+      <svg class="pball" id="pball" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#fff" stroke="#111" stroke-width="2"/><polygon points="22,13 30,19 27,28 17,28 14,19" fill="#111"/><path d="M22 13V3M30 19l9-4M27 28l6 8M17 28l-6 8M14 19l-9-4" stroke="#111" stroke-width="2"/></svg>
+    </div>
+
+    <div class="pen-foot">
+      <span class="pen-keys">Keys <kbd>1</kbd>–<kbd>6</kbd> to shoot, <kbd>esc</kbd> to close</span>
+      <button class="btn pri" type="button" id="pen-again" hidden>Shoot again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const pen = document.getElementById('pen')!;
+  const pitch = document.getElementById('pitch')!;
+  const grid = document.getElementById('grid')!;
+  const ball = document.getElementById('pball') as unknown as SVGSVGElement;
+  const msg = document.getElementById('pen-msg')!;
+  const scoreEl = document.getElementById('pen-score')!;
+  const again = document.getElementById('pen-again')!;
+  const cells = [...grid.querySelectorAll<HTMLButtonElement>('.cell')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let goals = 0, shots = 0, busy = false, lastFocus: Element | null = null;
+
+  const reset = () => {
+    busy = false;
+    cells.forEach((c) => { c.disabled = false; c.classList.remove('kept', 'hit', 'miss'); });
+    ball.getAnimations().forEach((a) => a.cancel());
+    ball.style.opacity = '0';
+    again.hidden = true;
+    msg.textContent = 'Pick a spot. The keeper guards one of the six.';
+  };
+
+  const open = () => {
+    lastFocus = document.activeElement;
+    pen.hidden = false;
+    reset();
+    cells[1].focus();
+  };
+  const close = () => {
+    pen.hidden = true;
+    ball.getAnimations().forEach((a) => a.cancel());
+    (lastFocus as HTMLElement | null)?.focus?.();
+  };
+
+  const shoot = (n: number) => {
+    if (busy) return;
+    busy = true;
+    cells.forEach((c) => (c.disabled = true));
+    const keeper = 1 + Math.floor(Math.random() * 6);
+    const target = cells[n - 1];
+    const p = pitch.getBoundingClientRect();
+    const t = target.getBoundingClientRect();
+    const size = ball.getBoundingClientRect().width || 40;
+    // Start: just below the bottom edge, centred, big. End: centre of the chosen box, small.
+    const sx = p.width / 2 - size / 2;
+    const sy = p.height - size * 0.6;
+    const ex = t.left - p.left + t.width / 2 - size / 2;
+    const ey = t.top - p.top + t.height / 2 - size / 2;
+    const finish = () => {
+      shots++;
+      const saved = keeper === n;
+      if (saved) { target.classList.add('kept', 'miss'); }
+      else {
+        goals++;
+        target.classList.add('hit');
+        cells[keeper - 1].classList.add('kept');
+      }
+      msg.textContent = saved
+        ? `Saved! The keeper guessed box ${keeper}.`
+        : `GOAL! The keeper went for box ${keeper}.`;
+      scoreEl.textContent = `${goals} / ${shots}`;
+      again.hidden = false;
+      (again as HTMLButtonElement).focus();
+    };
+    ball.style.opacity = '1';
+    if (reduce) {
+      ball.style.transform = `translate(${ex}px, ${ey}px) scale(.4)`;
+      finish();
+      return;
+    }
+    const anim = ball.animate(
+      [
+        { transform: `translate(${sx}px, ${sy}px) scale(3.2) rotate(0deg)` },
+        { transform: `translate(${(sx + ex) / 2}px, ${(sy + ey) / 2 - p.height * 0.08}px) scale(1.2) rotate(360deg)`, offset: 0.55 },
+        { transform: `translate(${ex}px, ${ey}px) scale(.42) rotate(620deg)` },
+      ],
+      { duration: 900, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }
+    );
+    anim.onfinish = finish;
+  };
+
+  grid.addEventListener('click', (e) => {
+    const c = (e.target as HTMLElement).closest<HTMLButtonElement>('.cell');
+    if (c) shoot(Number(c.dataset.cell));
+  });
+  again.addEventListener('click', () => { reset(); cells[1].focus(); });
+  document.getElementById('pen-close')!.addEventListener('click', close);
+  pen.addEventListener('click', (e) => { if (e.target === pen) close(); });
+  document.querySelectorAll('[data-open-penalty]').forEach((b) => b.addEventListener('click', open));
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement).closest('textarea,input') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (pen.hidden) {
+      if (k === 'g') { document.getElementById('keys')?.classList.remove('on'); open(); }
+      return;
+    }
+    e.stopImmediatePropagation();
+    if (k === 'escape') close();
+    else if (/^[1-6]$/.test(k)) shoot(Number(k));
+    else if ((k === 'enter' || k === ' ') && !again.hidden && document.activeElement === again) { e.preventDefault(); reset(); cells[1].focus(); }
+  }, true);
+</script>
+
+<style>
+  .pen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:var(--space-4);background:color-mix(in srgb,var(--surface-page) 72%,transparent);backdrop-filter:blur(4px)}
+  .pen[hidden]{display:none}
+  .pen-card{width:min(640px,100%);background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:var(--space-5);box-shadow:0 20px 60px rgb(0 0 0 / .35)}
+  .pen-head{display:flex;align-items:center;gap:var(--space-3)}
+  .pen-head h3{font-size:var(--text-xl);font-weight:600;flex:1}
+  .pen-score{font:600 var(--text-lg) var(--font-display);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pen-x{width:44px;height:44px;border:1px solid var(--button-border);border-radius:var(--radius-md);background:var(--button-bg);color:var(--text-primary);font-size:24px;line-height:1;cursor:pointer}
+  .pen-hint{margin:var(--space-2) 0 var(--space-4);color:var(--text-secondary);min-height:1.6em}
+
+  /* Pitch: grass stripes, goal at the top, penalty spot at the bottom */
+  .pitch{position:relative;overflow:hidden;border-radius:var(--radius-md);aspect-ratio:16/10;background:repeating-linear-gradient(180deg,#2f8f46 0 12%,#2a8240 12% 24%);padding:6% 9% 0}
+  .goal{position:relative;aspect-ratio:2.8/1;border:clamp(4px,1vw,7px) solid #fff;border-bottom:0;border-radius:3px 3px 0 0;box-shadow:0 6px 0 rgb(0 0 0 / .15)}
+  .net{position:absolute;inset:0;background:rgb(255 255 255 / .06);background-image:linear-gradient(rgb(255 255 255 / .28) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255 / .28) 1px,transparent 1px);background-size:12px 12px}
+  .grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  .cell{position:relative;border:1px dashed rgb(255 255 255 / .45);background:transparent;color:#fff;cursor:pointer;min-height:44px;padding:0;transition:background var(--duration-normal)}
+  .cell:hover:not(:disabled),.cell:focus-visible{background:rgb(255 255 255 / .18)}
+  .cell:disabled{cursor:default}
+  .num{position:absolute;top:4px;left:6px;font:500 var(--text-xs) var(--font-mono);opacity:.75}
+  .glove{position:absolute;inset:18%;border-radius:var(--radius-md);background:rgb(255 255 255 / .0);transition:background var(--duration-normal)}
+  .cell.kept .glove{background:repeating-linear-gradient(45deg,rgb(196 38 27 / .75) 0 8px,rgb(196 38 27 / .55) 8px 16px)}
+  .cell.hit{background:rgb(255 230 80 / .35)}
+  .cell.miss{background:rgb(196 38 27 / .25)}
+  .spot{position:absolute;left:50%;bottom:9%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;opacity:.9}
+  .pball{position:absolute;left:0;top:0;width:clamp(26px,6vw,40px);height:auto;opacity:0;pointer-events:none;transform-origin:center;filter:drop-shadow(0 4px 4px rgb(0 0 0 / .35));will-change:transform}
+
+  .pen-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-4)}
+  .pen-keys{font-size:var(--text-sm);color:var(--text-secondary)}
+  .pen-foot .btn{margin:0}
+  .pen-foot .btn[hidden]{display:none}
+  @media(max-width:600px){.pen-keys{display:none}.pen-card{padding:var(--space-4)}}
+</style>
