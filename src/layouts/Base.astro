@@ -19,6 +19,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script is:inline>
+    try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
@@ -28,6 +31,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body>
+  <button class="theme" type="button" id="theme" aria-label="Switch to light mode" title="Switch theme">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+  </button>
   <slot />
 
   <div class="toast" id="toast" role="status"></div>
@@ -38,6 +45,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <p><span>Try Gradr</span><kbd>t</kbd></p>
       <p><span>Projects</span><kbd>p</kbd></p>
       <p><span>Take a penalty</span><kbd>g</kbd></p>
+      <p><span>Light or dark mode</span><kbd>l</kbd></p>
       <p><span>Close</span><kbd>esc</kbd></p>
     </div>
   </div>
@@ -50,6 +58,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     const copy = async () => { try { await navigator.clipboard.writeText(EMAIL); say('Email copied'); } catch (e) { say(EMAIL); } };
     document.querySelectorAll('[data-copy-email]').forEach((b) => b.addEventListener('click', copy));
 
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('theme');
+    const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const syncTheme = () => themeBtn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    themeBtn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      syncTheme();
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+    syncTheme();
+
     const keys = document.getElementById('keys');
     keys.addEventListener('click', (e) => { if (e.target === keys) keys.classList.remove('on'); });
     const go = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView(); else location.href = '/#' + id; };
@@ -61,6 +82,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       else if (k === 'e') copy();
       else if (k === 't') { go('try'); document.getElementById('policy')?.focus({ preventScroll: true }); }
       else if (k === 'p') go('projects');
+      else if (k === 'l') themeBtn.click();
     });
   </script>
 </body>
@@ -94,6 +116,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   .term{margin-top:var(--space-4);border-radius:var(--radius-lg);background:var(--code-bg);color:var(--code-text);font:var(--text-xs)/1.7 var(--font-mono);padding:var(--space-4) var(--space-4);overflow-x:auto;border:1px solid var(--code-border)}
   .term .d{color:var(--code-dim)}.term .g{color:var(--code-ok)}.term .y{color:var(--code-warn)}
   .term pre{margin:0;white-space:pre}
+  .theme{position:absolute;top:var(--space-4);right:var(--space-4);z-index:7;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--button-border);border-radius:var(--radius-md);background:var(--button-bg);color:var(--text-primary);cursor:pointer}
+  .theme:hover{border-color:var(--border-focus)}
+  .theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .theme .moon{fill:currentColor;stroke:none}
+  /* Show the moon in light mode (switch to dark) and the sun in dark mode (switch to light) */
+  .theme .sun{display:none}
+  :root[data-theme=dark] .theme .sun{display:block}
+  :root[data-theme=dark] .theme .moon{display:none}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .theme .sun{display:block}:root:not([data-theme=light]) .theme .moon{display:none}}
   .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--text-primary);color:var(--surface-page);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--text-sm);transition:.25s;pointer-events:none;z-index:9}
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .keys{position:fixed;inset:0;background:color-mix(in srgb,var(--surface-page) 70%,transparent);backdrop-filter:blur(4px);display:none;place-items:center;z-index:8;padding:var(--space-5)}

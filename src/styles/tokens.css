@@ -128,3 +128,7 @@
   --code-ok: var(--green-400);
   --code-warn: var(--amber-400);
 }
+
+/* Manual theme choice from the switch; without it the visitor's system setting decides */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
