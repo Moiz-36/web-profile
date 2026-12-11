@@ -1,0 +1,31 @@
+---
+// A left-to-right pipeline diagram: one box per step, arrows between, optional highlighted step.
+interface Props {
+  title: string;
+  steps: [string, string][]; // [name, short description]
+  highlight?: number[];
+}
+const { title, steps, highlight = [] } = Astro.props;
+const W = 900;
+const gap = 26;
+const bw = (W - 40 - gap * (steps.length - 1)) / steps.length;
+---
+<svg class="dg" viewBox={`0 0 ${W} 120`} role="img" aria-label={title}>
+  <title>{title}</title>
+  {steps.map(([t, s], i) => {
+    const x = 20 + i * (bw + gap);
+    return (
+      <g>
+        <rect class={`box${highlight.includes(i) ? ' acc' : ''}`} x={x} y="24" width={bw} height="70" rx="10" />
+        <text class="t" x={x + bw / 2} y="54" text-anchor="middle">{t}</text>
+        <text class="s" x={x + bw / 2} y="75" text-anchor="middle">{s}</text>
+        {i < steps.length - 1 && (
+          <>
+            <path class="ln" d={`M${x + bw} 59 H${x + bw + gap - 3}`} />
+            <polygon class="ah" points={`${x + bw + gap},59 ${x + bw + gap - 7},55 ${x + bw + gap - 7},63`} />
+          </>
+        )}
+      </g>
+    );
+  })}
+</svg>

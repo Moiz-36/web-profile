@@ -1,0 +1,119 @@
+---
+import Post from '../../layouts/Post.astro';
+import Pipeline from '../../components/writing/Pipeline.astro';
+---
+<Post
+  slug="how-founders-radar-works"
+  lead="Founder's Radar watches a startup's competitors (their pricing, features, hiring, reviews and news) and turns the changes that matter into a short report. Every claim the model makes is checked against the page it came from."
+  facts={[
+    { label: 'Built', value: '2026, solo' },
+    { label: 'Pipeline', value: '7 stages' },
+    { label: 'Stack', value: 'FastAPI, Supabase, Next.js' },
+    { label: 'Runs on', value: 'Cloud Run and Vercel' },
+  ]}
+>
+  <p>
+    Founders want to know what their competitors are doing: a new pricing tier, a hiring push in a new market, a
+    run of bad reviews. Tracking that by hand means checking dozens of pages every week, so it mostly doesn't
+    happen.
+  </p>
+  <p>
+    Founder's Radar started small. I built it as a demo for one Berlin compliance startup, tracking two of its real
+    competitors, to show product judgment on a real problem. Once that worked end to end on real data, I rebuilt it
+    as a product anyone can sign in to and point at their own market.
+  </p>
+
+  <h2>How it works</h2>
+  <figure class="fig">
+    <div class="frame">
+      <Pipeline
+        title="Founder's Radar pipeline from discovery to report"
+        steps={[['Discover', 'competitors'], ['Collect', 'pages'], ['Detect', 'real changes'], ['Analyse', 'what it means'], ['Validate', 'is it true?'], ['Score', 'priority'], ['Report', 'web and PDF']]}
+        highlight={[2, 4]}
+      />
+    </div>
+    <figcaption><b>Fig. 1</b>The pipeline, run per company on its own schedule. The two highlighted stages are the ones that decide whether the report can be trusted: Detect stops noise from reaching the model, and Validate stops the model's mistakes from reaching the founder.</figcaption>
+  </figure>
+
+  <h3>Discover, with a person in the loop</h3>
+  <p>
+    A language model with web search proposes competitors and the pages to watch for each: pricing, changelog,
+    job board, review profiles, news and community threads. Nothing is saved until the user has reviewed and
+    edited the list. Discovery is never fully autonomous, because a wrong competitor makes every later report wrong.
+  </p>
+
+  <h3>Collect</h3>
+  <p>
+    Collectors fetch each source on schedule, respect <code>robots.txt</code>, and hash the content so any change at
+    all is noticed. Running them against real sites for the first time found bugs synthetic data never would: a
+    news source that was a search query rather than a URL, and a page behind Cloudflare.
+  </p>
+
+  <h3>Detect: the bug that changed the design</h3>
+  <p>
+    The first change detector compared embeddings of the old and new page. It looked fine on short test pages. On
+    real ones it silently missed <strong>every change past roughly the first 200 words</strong>, because the
+    embedding model only reads the start of a long text. A price change deep in a pricing page simply vanished.
+  </p>
+  <p>
+    I replaced it with a noise-aware word diff that ignores whitespace, punctuation, filler words and copyright
+    years, so cosmetic edits never reach the model, and hands only the changed regions on. It is tuned for recall:
+    it may pass a harmless edit to the model, which costs one call, but must never drop a real change. On a
+    hand-labelled set of 13 examples it scores precision 1.0 and recall 1.0, including the deep-page price changes
+    the old detector missed. Thirteen examples is small, and growing it with real page pairs is the next job.
+  </p>
+  <p>
+    One trade-off I accepted: because bare years count as noise, a change that only moves a year, such as
+    "available until 2026" becoming 2027, would be missed.
+  </p>
+
+  <h3>Analyse</h3>
+  <p>
+    For each change, the analyst retrieves related history for that competitor with a pgvector similarity search
+    and asks the model three things: what changed, why it matters to a competing founder, and how significant it
+    is. Insignificant changes are dropped here.
+  </p>
+
+  <h3>Validate: catch the model making things up</h3>
+  <p>
+    A report that invents a competitor's price is worse than no report. So every claim goes through a validator
+    that doesn't use a model at all:
+  </p>
+  <ol>
+    <li><strong>Every number in the claim must appear in the old or new page.</strong> If the model says $89 and the page says $99, the claim fails.</li>
+    <li><strong>Most of the claim's key words must appear in the content too.</strong></li>
+  </ol>
+  <p>
+    A failed claim is logged, not silently dropped, so I can see how often the model drifts and on which kinds of
+    page. Keeping this check deterministic was deliberate: you can't use a model to check a model and call it
+    grounded.
+  </p>
+
+  <h3>Score and report</h3>
+  <p>
+    A small, explicit rubric assigns High, Medium or Low: a base level per source type, adjusted by the analyst's
+    significance rating. The report opens with a short executive summary, then one card per signal, each showing
+    the raw old and new text next to the model's summary so the founder can check it. A run with nothing new
+    produces no report. Owners decide who can see each report: private, invited by email, or public.
+  </p>
+
+  <figure class="fig">
+    <video src="/videos/founders-radar.mp4" poster="/videos/founders-radar.jpg" controls muted playsinline preload="metadata" aria-label="Founder's Radar landing page"></video>
+    <figcaption><b>Fig. 2</b>The live product's public landing page, recorded in December 2026. The dashboard and reports sit behind a login, and the sample company on the landing page is illustrative.</figcaption>
+  </figure>
+
+  <h2>What production taught me</h2>
+  <ul>
+    <li><strong>Security that fails silently.</strong> Supabase turns on row-level security for new tables. With no policies, the app doesn't get an error, it gets an empty list, which looks exactly like a broken frontend. Later I found reports and signals were readable by anyone. When the product went multi-user, I rebuilt the policies so each owner only sees their own companies, and decides who can open each report.</li>
+    <li><strong>A newline can take down production.</strong> Two secrets were saved with a trailing newline. Everything worked locally; the deployed service broke. It only showed up once the backend was public for the first time.</li>
+    <li><strong>Separate what users wait for from what runs on a schedule.</strong> The backend is two Cloud Run services: a public one for discovery, chat and on-demand runs, and a private one triggered daily by Cloud Scheduler for each company's own report interval.</li>
+  </ul>
+
+  <h2>What's next</h2>
+  <ul>
+    <li>Grow the change-detection evaluation set from 13 hand-written examples to real page pairs.</li>
+    <li>Email notifications when a new report is ready.</li>
+  </ul>
+
+  <blockquote>If the model can't point at the number on the page, the number doesn't go in the report.</blockquote>
+</Post>

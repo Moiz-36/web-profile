@@ -1,0 +1,120 @@
+---
+// Layout for a long-form post in /writing. Figures use <figure class="fig"> with a numbered caption.
+import Base from './Base.astro';
+import { posts } from '../data/posts';
+import { projects } from '../data/projects';
+
+interface Props {
+  slug: string;
+  lead: string;
+  facts: { label: string; value: string }[];
+}
+const { slug, lead, facts } = Astro.props;
+const post = posts.find((p) => p.slug === slug)!;
+const project = post.project ? projects.find((p) => p.slug === post.project) : undefined;
+const i = posts.findIndex((p) => p.slug === slug);
+const next = posts[(i + 1) % posts.length];
+---
+<Base title={`${post.title} · Moiz Mansoor`} description={post.summary}>
+  <article class="post">
+    <header class="ph">
+      <a class="back" href="/writing">← Writing</a>
+      <p class="meta">
+        {post.date} · {post.readMinutes} min read
+        {project && <> · part of <a href={`/projects/${project.slug}`}>{project.name}</a></>}
+      </p>
+      <h1>{post.title}</h1>
+      <p class="lead">{lead}</p>
+      <dl class="facts">
+        {facts.map((f) => (
+          <div><dt>{f.label}</dt><dd>{f.value}</dd></div>
+        ))}
+      </dl>
+    </header>
+
+    <div class="body">
+      <slot />
+    </div>
+
+    <footer class="pf">
+      {project && (
+        <p class="links">
+          {project.demo && <a class="btn pri" href={project.demo}>Live Demo</a>}
+          <a class="btn" href={project.github}>Code on GitHub</a>
+          <a class="btn" href={`/projects/${project.slug}`}>Project page</a>
+        </p>
+      )}
+      <nav class="nextp">
+        <span>Next</span>
+        <a href={`/writing/${next.slug}`}>{next.title} →</a>
+      </nav>
+    </footer>
+  </article>
+</Base>
+
+<style is:global>
+  .post{max-width:1000px;margin:0 auto;padding:var(--space-12) max(var(--space-5),4vw) var(--space-16)}
+  .post .ph,.post .body>*:not(.fig):not(.wide),.post .pf{max-width:680px;margin-left:auto;margin-right:auto}
+  .post .back{font-size:var(--text-sm);color:var(--text-secondary);text-decoration:none}
+  .post .meta{font-size:var(--text-sm);color:var(--text-secondary);margin:var(--space-6) 0 var(--space-2)}
+  .post h1{font-size:var(--display-lg);font-weight:700}
+  .post .lead{font-size:clamp(19px,2.4vw,22px);line-height:1.5;margin:var(--space-4) 0 0}
+  .post .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:var(--space-4);margin:var(--space-8) 0 0;padding:var(--space-4) 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)}
+  .post .facts dt{font-size:var(--text-xs);color:var(--text-secondary)}
+  .post .facts dd{margin:2px 0 0;font-weight:500}
+
+  .post .body{margin-top:var(--space-10);font-size:17px;line-height:1.7}
+  .post .body h2{font-size:var(--display-md);font-weight:600;color:var(--text-primary);margin:var(--space-14) auto var(--space-4);line-height:1.15}
+  .post .body h3{font-size:var(--text-xl);font-weight:600;margin:var(--space-10) auto var(--space-3)}
+  .post .body p{margin-top:0;margin-bottom:var(--space-4)}
+  .post .body ul,.post .body ol{padding-left:22px;margin-bottom:var(--space-4)}
+  .post .body li{margin:6px 0}
+  .post .body code{font:0.88em var(--font-mono);background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:1px 5px}
+  .post .body pre{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-border);border-radius:var(--radius-md);padding:var(--space-4);font:13px/1.65 var(--font-mono);overflow-x:auto;margin:var(--space-6) auto}
+  .post .body pre code{background:none;border:0;padding:0;font:inherit}
+  .post .body blockquote{margin:var(--space-6) auto;padding:var(--space-2) 0 var(--space-2) var(--space-5);border-left:3px solid var(--interactive-primary);font-size:clamp(19px,2.2vw,21px);line-height:1.5}
+
+  .post .fig{margin:var(--space-10) auto;max-width:900px}
+  .post .fig figcaption{max-width:680px;margin:var(--space-3) auto 0;font-size:var(--text-sm);line-height:1.55;color:var(--text-secondary)}
+  .post .fig figcaption b{color:var(--text-primary);font-weight:600;margin-right:6px}
+  .post .fig .frame{border:1px solid var(--border-subtle);border-radius:var(--radius-lg);background:var(--surface-raised);padding:var(--space-5);overflow-x:auto}
+  .post .fig svg{display:block;width:100%;height:auto;min-width:560px}
+  .post .fig video{display:block;width:100%;height:auto;border-radius:var(--radius-lg);border:1px solid var(--code-border);background:var(--code-bg)}
+
+  .post .tbl{overflow-x:auto;margin:var(--space-6) auto}
+  .post table{width:100%;border-collapse:collapse;font-size:var(--text-sm);line-height:1.45}
+  .post th{text-align:left;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border-control);padding:var(--space-2) var(--space-3) var(--space-2) 0;vertical-align:bottom}
+  .post td{border-bottom:1px solid var(--border-subtle);padding:var(--space-2) var(--space-3) var(--space-2) 0;vertical-align:top}
+  .post td.n,.post th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .post tr.hl td{font-weight:600}
+
+  /* Horizontal bar rows for small comparisons */
+  .post .bars{display:grid;gap:var(--space-3)}
+  .post .bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.5em;gap:var(--space-3);align-items:center;font-size:var(--text-sm)}
+  .post .bar .track{height:18px;background:color-mix(in srgb,var(--text-secondary) 14%,transparent);border-radius:var(--radius-sm);overflow:hidden}
+  .post .bar .fill{height:100%;background:var(--text-secondary);border-radius:var(--radius-sm)}
+  .post .bar.me .fill{background:var(--interactive-primary)}
+  .post .bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  @media(max-width:600px){.post .bar{grid-template-columns:minmax(0,1fr) 3em}.post .bar .track{grid-column:1/-1;grid-row:2}}
+
+  .post .pf{margin-top:var(--space-16);padding-top:var(--space-6);border-top:1px solid var(--border-subtle)}
+  .post .pf .links{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+  .post .nextp{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-8)}
+  .post .nextp span{color:var(--text-secondary);font-size:var(--text-sm)}
+  .post .nextp a{font:600 var(--text-lg) var(--font-display)}
+
+  /* SVG diagram palette, follows the theme */
+  .dg{font-family:var(--font-body)}
+  .dg .box{fill:var(--surface-page);stroke:var(--border-control);stroke-width:1.2}
+  .dg .box.acc{stroke:var(--interactive-primary);stroke-width:1.8}
+  .dg .box.dash{stroke-dasharray:5 4}
+  .dg .t{fill:var(--text-primary);font-size:14px;font-weight:600}
+  .dg .s{fill:var(--text-secondary);font-size:12px}
+  .dg .ln{stroke:var(--text-secondary);stroke-width:1.4;fill:none}
+  .dg .ln.acc{stroke:var(--interactive-primary)}
+  .dg .ln.dash{stroke-dasharray:5 4}
+  .dg .ah{fill:var(--text-secondary)}
+  .dg .ah.acc{fill:var(--interactive-primary)}
+  .dg .lab{fill:var(--text-secondary);font-size:12px}
+  .dg .lab.acc{fill:var(--interactive-primary);font-weight:600}
+</style>

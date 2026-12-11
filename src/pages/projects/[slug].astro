@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { projects, site } from '../../data/projects';
+import { postFor } from '../../data/posts';
 
 export function getStaticPaths() {
   return projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
@@ -21,6 +22,7 @@ const next = projects[(i + 1) % projects.length];
     <div class="links">
       {p.demo && <a class="btn pri" href={p.demo}>Live Demo</a>}
       <a class="btn" href={p.github}>GitHub</a>
+      {postFor(p.slug) && <a class="btn" href={`/writing/${postFor(p.slug)!.slug}`}>How it works</a>}
     </div>
 
     {p.video && (

@@ -1,0 +1,356 @@
+---
+import Post from '../../layouts/Post.astro';
+
+const stores = [
+  { t: 'Vector database', s: 'chunks of text and their embeddings', gap: false },
+  { t: 'Source files', s: 'the documents the index was built from', gap: false },
+  { t: 'Query log', s: 'the questions users asked', gap: false },
+  { t: 'Answer cache', s: 'answers the RAG already generated', gap: false },
+  { t: 'Write-ahead log', s: 'keeps the original writes until it rotates', gap: true },
+  { t: 'Snapshots and backups', s: 'copies that no delete touches', gap: true },
+];
+const stages = [
+  ['Find', 'every trace'],
+  ['Erase', 'delete or redact'],
+  ['Verify', 'attack the result'],
+  ['Compact', 'off the disk'],
+  ['Suppress', 'block re-uploads'],
+  ['Report', 'prove it'],
+];
+const chain = ['header', 'action', 'action', 'probe', 'gap'];
+---
+<Post
+  slug="how-erasure-proof-works"
+  lead="Erasure Proof removes one person from a RAG system, attacks the result to check that nothing about them can still be retrieved, and writes a deletion report that proves it without naming them."
+  facts={[
+    { label: 'Started', value: 'November 2026' },
+    { label: 'Version', value: '0.1.0, MIT licence' },
+    { label: 'Parts', value: '1 CLI, 6 stages, 4 stores' },
+    { label: 'Tests', value: '343, CI on every push' },
+  ]}
+>
+  <p>
+    Under GDPR Article 17, anyone can ask a company: delete everything you hold about me. For a normal database
+    that is a few <code>DELETE</code> statements. For a company that has put its documents into a
+    retrieval-augmented generation (RAG) system, it is much harder, because the person no longer lives in one
+    place. Erasure Proof is my attempt to do it properly for one vector database, Qdrant, and to measure honestly
+    how well it works.
+  </p>
+  <p>This post explains the problem, each stage of the tool, the numbers, and what it still can't do.</p>
+
+  <h2>One person, six places</h2>
+  <p>
+    When a company builds a RAG assistant, a customer's support ticket gets copied into several places. The text
+    is cut into chunks and embedded in the vector database. The original file usually stays in a folder. Every
+    question a user asks about the customer lands in a query log. If the app caches answers, the generated answer
+    is stored too. And the database itself keeps extra copies that a normal delete never reaches.
+  </p>
+
+  <figure class="fig">
+    <div class="frame">
+      <svg class="dg" viewBox="0 0 900 360" role="img" aria-labelledby="f1t">
+        <title id="f1t">One person's data spread across six stores of a RAG system</title>
+        <rect class="box acc" x="20" y="135" width="240" height="100" rx="10" />
+        <text class="t" x="40" y="166">One person</text>
+        <text class="s" x="40" y="190">Fred Hernandez</text>
+        <text class="s" x="40" y="207">fred.hernandez@example.net</text>
+        <text class="s" x="40" y="224">customer ID P01</text>
+        {stores.map((st, i) => {
+          const y = 23 + i * 54;
+          const cy = y + 22;
+          return (
+            <g>
+              <path class={`ln${st.gap ? ' dash' : ''}`} d={`M260 185 C 345 185, 345 ${cy}, 428 ${cy}`} />
+              <circle cx="428" cy={cy} r="3" class="ah" />
+              <rect class={`box${st.gap ? ' dash' : ''}`} x="432" y={y} width="448" height="44" rx="8" />
+              <text class="t" x="450" y={cy + 5}>{st.t}</text>
+              <text class="s" x="862" y={cy + 5} text-anchor="end">{st.s}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+    <figcaption><b>Fig. 1</b>Where one person lives in a RAG system. Erasure Proof searches and erases the four solid stores. The two dashed ones can't be cleaned by any tool on demand, so they are listed in the report as gaps instead of being hidden.</figcaption>
+  </figure>
+
+  <p>
+    There is a second, quieter problem: namesakes. The company may have two customers called Fred Hernandez. A
+    tool that deletes every document with that name deletes the wrong person's data, which is its own GDPR
+    problem.
+  </p>
+
+  <h2>What a normal delete leaves behind</h2>
+  <p>
+    Before building anything, I measured the two obvious approaches on a synthetic company: 2,000 documents with
+    50 people to erase. The dataset is generated, so every appearance of every person is known in advance. That
+    matters: the benchmark checks leaks against this ground truth, never against the tool's own checks. If Verify
+    used the same matching as Find, a mention Find missed would be missed again and the run would look clean.
+  </p>
+
+  <figure class="fig">
+    <div class="frame">
+      <div class="bars" role="img" aria-label="Share of the person's data still stored after each strategy">
+        <div class="bar"><span>Naive: delete by customer ID</span><div class="track"><div class="fill" style="width:89%"></div></div><span class="v">89%</span></div>
+        <div class="bar"><span>Keyword: also exact name or email</span><div class="track"><div class="fill" style="width:55%"></div></div><span class="v">55%</span></div>
+        <div class="bar me"><span>Erasure Proof on its own</span><div class="track"><div class="fill" style="width:17%"></div></div><span class="v">17%</span></div>
+        <div class="bar me"><span>Erasure Proof plus human review</span><div class="track"><div class="fill" style="width:1%"></div></div><span class="v">1%</span></div>
+      </div>
+    </div>
+    <figcaption><b>Fig. 2</b>Share of the person's appearances still stored across all four stores, 50 erasure requests on 2,000 synthetic documents. The review row assumes a perfect reviewer, about 6 records per request, so it is a best case.</figcaption>
+  </figure>
+
+  <p>
+    A delete by customer ID leaves 89% of the person behind: their name in other people's tickets, the source
+    files, the query log and every cached answer. A keyword delete removes more, but it also deleted <strong>31 of 33 records belonging to other people with the same name</strong>. Erasure Proof touched none of
+    them, except in the answer cache, where dropping an entry only costs a cache miss.
+  </p>
+  <p>
+    The 17% that Erasure Proof leaves on its own is deliberate. Those are name-only mentions such as "Mr. Hernandez
+    called back", which could be the namesake. The tool doesn't guess; it hands them to a person.
+  </p>
+
+  <h2>How it works</h2>
+  <p>
+    One erasure runs through six stages. The important part is the loop: after erasing, the tool attacks its own
+    result, and if anything identifying comes back it goes round again.
+  </p>
+
+  <figure class="fig">
+    <div class="frame">
+      <svg class="dg" viewBox="0 0 900 250" role="img" aria-labelledby="f3t">
+        <title id="f3t">The six stages of one erasure, with Verify looping back to Find</title>
+        <path class="ln acc" d="M371 70 C 371 22, 79 22, 79 64" />
+        <polygon class="ah acc" points="79,70 75,62 83,62" />
+        <text class="lab acc" x="225" y="20" text-anchor="middle">a probe fails: back to Find, up to 3 rounds</text>
+        {stages.map(([t, s], i) => {
+          const x = 20 + i * 146;
+          return (
+            <g>
+              <rect class={`box${i === 2 ? ' acc' : ''}`} x={x} y="70" width="118" height="64" rx="10" />
+              <text class="t" x={x + 59} y="98" text-anchor="middle">{t}</text>
+              <text class="s" x={x + 59} y="118" text-anchor="middle">{s}</text>
+              {i < 5 && <><path class="ln" d={`M${x + 118} 102 H${x + 143}`} /><polygon class="ah" points={`${x + 146},102 ${x + 139},98 ${x + 139},106`} /></>}
+            </g>
+          );
+        })}
+        <path class="ln dash" d="M79 134 V178" />
+        <path class="ln dash" d="M225 134 V178" />
+        <rect class="box dash" x="20" y="180" width="300" height="48" rx="8" />
+        <text class="t" x="170" y="201" text-anchor="middle">Review list</text>
+        <text class="s" x="170" y="218" text-anchor="middle">name-only hits and near-copies go to a person</text>
+        <path class="ln dash" d="M809 134 V178" />
+        <rect class="box dash" x="640" y="180" width="240" height="48" rx="8" />
+        <text class="t" x="760" y="201" text-anchor="middle">Root hash</text>
+        <text class="s" x="760" y="218" text-anchor="middle">sent to the person and the DPO</text>
+      </svg>
+    </div>
+    <figcaption><b>Fig. 3</b>One erasure. Find and Erase act only on strong evidence; anything weaker goes to the review list. Verify attacks the result and sends the run back to Find if anything identifying comes back, at most three times, after which it stops as incomplete.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <video src="/videos/erasure-proof.mp4" poster="/videos/erasure-proof.jpg" controls muted playsinline preload="metadata" aria-label="Erasure Proof erasing one person in a terminal"></video>
+    <figcaption><b>Fig. 4</b>Real output on the synthetic dataset, with only the waiting cut: find, erase and verify one person, then check the deletion report against its root hash. The yellow WARN lines are hits handed to a person instead of erased, so the run ends complete, pending review.</figcaption>
+  </figure>
+
+  <h3>1. Find: strong evidence or a person decides</h3>
+  <p>
+    The company gives the tool what its CRM knows: name, email, phone, IBAN, customer ID. Find searches every
+    store for every spelling of them, including typos, reversed names, a Cyrillic <code>е</code> standing in for a
+    Latin <code>e</code>, and an email written with HTML entities inside an exported file.
+  </p>
+  <p>
+    The rule that matters most is about confidence. A hit is <strong>high</strong> only when a strong identifier
+    (email, phone, IBAN, customer ID, or the owner tag) is in the same document. A name on its own is <strong>review</strong>: it might be the namesake, so Erase never touches it. That one rule is why the
+    namesake count in Fig. 2 is zero.
+  </p>
+  <p>
+    "Same document" was a decision with numbers behind it. Long tickets get split into chunks, and the paragraph
+    that says "Mr. Hernandez" loses the email in the header that proves which Hernandez it is. When I spread a
+    high hit to every chunk of the same document, the probe queries that still returned an identifying chunk
+    dropped from <strong>71 of 150 to 0</strong>, and no namesake or relative was touched.
+  </p>
+
+  <h3>2. Erase: delete what is theirs, redact what mentions them</h3>
+  <p>
+    A document the person owns is deleted from every store. A document that only mentions them, like a colleague's
+    meeting note, is valuable to the company, so the tool redacts the mention and re-embeds the chunk instead of
+    deleting the note. When an untagged document is a near-copy of one the person owns (similarity of 0.8 or
+    more), it is redacted and a person is asked whether to delete the whole thing.
+  </p>
+  <p>
+    Before any of this runs, the tool shows the plan and asks <code>[y/N]</code> in a terminal. Scripts are never
+    asked; they need <code>--apply</code> and a ticket ID. A guard also refuses any plan that would touch more than
+    20% of a store, because a blank or junk identifier would otherwise match everything.
+  </p>
+
+  <h3>3. Verify: attack your own result</h3>
+  <p>
+    Verify doesn't trust Erase. It runs three probes, and a fourth if you ask for it:
+  </p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Probe</th><th>What it does</th><th>Fails when</th></tr></thead>
+      <tbody>
+        <tr><td>Identifiers</td><td>Runs Find again over every store</td><td>any high hit is left</td></tr>
+        <tr><td>Similarity</td><td>Uses the old vectors of every deleted chunk as search queries</td><td>never; warns when an untouched chunk scores 0.9 or more, a likely copy Find missed</td></tr>
+        <tr><td>Retrieval</td><td>Asks what a user would: "What do we know about Fred Hernandez?", in English and German</td><td>a strong identifier comes back</td></tr>
+        <tr><td>Names (optional)</td><td>An independent name check with spaCy, not Find's own matcher</td><td>never on its own; reports names Find missed</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The similarity and names probes exist because the first two use Find's matcher and can't see what Find can't
+    see. On the benchmark the spaCy check raised <strong>0 false alarms and caught 5 mentions Find had missed</strong>.
+  </p>
+
+  <h3>4. Compact: a delete is not a deletion</h3>
+  <p>
+    I wanted to know whether a Qdrant delete actually removes data from disk, so I tested it. I put one "canary"
+    point with random text into a collection of 2,000, then searched every file on disk for its bytes at each
+    stage. The canary had to be found before the delete, or a later "not found" would prove nothing.
+  </p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Stage</th><th>Segment files</th><th>Write-ahead log</th></tr></thead>
+      <tbody>
+        <tr><td>Before the delete (control)</td><td>present</td><td>present</td></tr>
+        <tr><td>Right after <code>delete</code></td><td><strong>still present</strong></td><td>present</td></tr>
+        <tr><td>After a flush</td><td><strong>still present</strong></td><td>present</td></tr>
+        <tr class="hl"><td>After Erasure Proof's compaction</td><td>gone</td><td>still present</td></tr>
+        <tr><td>After about 35,000 later writes</td><td>gone</td><td>gone</td></tr>
+        <tr><td>A snapshot taken before the delete</td><td>present</td><td>present</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    A Qdrant delete only marks a point as deleted. So after every erasure the tool forces the collection's segments
+    to be rewritten. The write-ahead log and old snapshots are outside what any tool can clean on demand, so the
+    report names them as gaps, and the README tells operators to set a small write-ahead log on collections that
+    hold personal data.
+  </p>
+
+  <h3>5. Suppress: stop the person coming back</h3>
+  <p>
+    An erasure that the next nightly import undoes is worthless. After erasing, the tool adds the person to a
+    suppression list of keyed hashes, and every later upload is screened against it with the same rules as Erase.
+    The obvious alternative, a block-list of document hashes, is perfect for identical copies and useless after a
+    one-line edit:
+  </p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Re-upload of all 50 erased people</th><th class="n">No gate</th><th class="n">Document hash list</th><th class="n">Suppression gate</th></tr></thead>
+      <tbody>
+        <tr><td>Identical files, owner tags kept</td><td class="n">100%</td><td class="n">0%</td><td class="n">29%</td></tr>
+        <tr><td>One line added, tags kept</td><td class="n">100%</td><td class="n">100%</td><td class="n">29%</td></tr>
+        <tr><td>One line added, no tags</td><td class="n">100%</td><td class="n">100%</td><td class="n">29%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The 29% that the gate lets through are all name-only mentions, the same ones Erase leaves for review, and the
+    gate lists them for a person too. It changed 0 documents of namesakes or anyone else. The hashed version
+    screens 2,000 documents against 50 people in about 3.5 seconds.
+  </p>
+
+  <h3>6. Report: proof without personal data</h3>
+  <p>
+    The deletion report is one JSON object per line, and each entry's SHA-256 hash covers the previous one. It
+    records the company's ticket ID, every location touched, every probe with its threshold and result, and every
+    gap the tool couldn't close. It never stores a name, an email, the deleted text, or even a hash of an
+    identifier: a hash of an email can be reversed by guessing, so under GDPR it is still personal data.
+  </p>
+
+  <figure class="fig">
+    <div class="frame">
+      <svg class="dg" viewBox="0 0 900 150" role="img" aria-labelledby="f5t">
+        <title id="f5t">Report entries chained by hashes, ending in a root hash sent to the person</title>
+        {chain.map((c, i) => {
+          const x = 20 + i * 128;
+          return (
+            <g>
+              <rect class="box" x={x} y="40" width="104" height="52" rx="8" />
+              <text class="t" x={x + 52} y="71" text-anchor="middle">{c}</text>
+              <path class="ln" d={`M${x + 104} 66 H${x + 125}`} />
+              <polygon class="ah" points={`${x + 128},66 ${x + 121},62 ${x + 121},70`} />
+            </g>
+          );
+        })}
+        <rect class="box acc" x="660" y="34" width="220" height="64" rx="10" />
+        <text class="t" x="770" y="62" text-anchor="middle">Root hash</text>
+        <text class="s" x="770" y="81" text-anchor="middle">to the person and the DPO</text>
+        <text class="lab" x="340" y="125" text-anchor="middle">each entry stores the hash of the one before it</text>
+      </svg>
+    </div>
+    <figcaption><b>Fig. 5</b>The report as a hash chain. Anyone can check that the file is consistent, but whoever can edit it can also recompute every hash. That is why the root goes to the person and the DPO: their copy proves which report is the original.</figcaption>
+  </figure>
+
+  <p>
+    The report's status decides what the company may tell the person. <code>complete</code> means Verify passed and
+    nothing waits for a human. <code>complete_pending_review</code> means it passed but name-only records still need
+    a decision, and the confirmation says how many. <code>incomplete</code> and <code>nothing_found</code> produce no
+    confirmation at all. The example report in the repository is one real run: 27 actions, 3 probes, 8 gaps, and
+    12 records awaiting review.
+  </p>
+
+  <h2>Breaking it on purpose</h2>
+  <p>
+    Once the stages worked, I ran three structured reviews against the design: edge cases, a STRIDE threat model,
+    and failure modes. Together they found <strong>79 issues, 3 of them must-fix</strong>. Each fix started with a
+    failing test. The three worst:
+  </p>
+  <ul>
+    <li><strong>A typo said "complete".</strong> A wrong but valid email matched nothing, and the run reported
+      success. The person would have been told they were erased while their data was untouched. Now no strong
+      match means <code>nothing_found</code>, and the tool asks before writing that report.</li>
+    <li><strong>A failed redaction could destroy the original.</strong> Source files were opened for writing, which
+      empties them before the new text is written. A full disk would have wiped the company's document. Now the
+      tool writes a temporary file, syncs it and swaps it in.</li>
+    <li><strong>The report could be lost after the erasure.</strong> It was written last, unguarded, so a full disk
+      meant data erased with no proof. Now the report folder is checked before the first delete, and the root
+      hash is printed even if the write fails.</li>
+  </ul>
+  <p>
+    A compliance review against the text of the regulation followed. Its one mandatory finding was about honesty:
+    the tool called a run "complete" while records that might be the person still waited for review. That is
+    where the <code>complete_pending_review</code> status came from.
+  </p>
+
+  <h2>What it can't do yet</h2>
+  <ul>
+    <li>Only Qdrant so far, and only the stores you give it. Backups and other systems are listed as not searched.</li>
+    <li>Name-only mentions need a person: 314 review records over 50 requests on the benchmark.</li>
+    <li>The root hash only proves which report is the original once it has been sent. Until then, an insider could swap in a consistent fake.</li>
+    <li>It doesn't decide who may run an erasure or whether a request is genuine. That is the company's request process.</li>
+    <li>Answers the RAG already gave to other users can't be taken back.</li>
+    <li>The dataset is synthetic: generated names, templates, and a small model paraphrasing the text. Real documents, especially German ones, will be messier.</li>
+  </ul>
+
+  <h2>Results</h2>
+  <div class="tbl">
+    <table>
+      <tbody>
+        <tr><td>Data still stored after an erasure, with review</td><td class="n">1%</td></tr>
+        <tr><td>Namesake records deleted (keyword delete: 31 of 33)</td><td class="n">0</td></tr>
+        <tr><td>Probe queries leaking from long documents (before: 71 of 150)</td><td class="n">0 of 150</td></tr>
+        <tr><td>Re-uploads with a strong identifier let back in after a one-line edit (hash list: all of them)</td><td class="n">0</td></tr>
+        <tr><td>Issues found by the three reviews, all fixed or decided</td><td class="n">79</td></tr>
+        <tr><td>Tests</td><td class="n">343</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Everything runs locally: embeddings with a small multilingual model, answers with Llama 3.1 through Ollama.
+    The tool holds no keys and sends nothing anywhere. Every design choice, with its numbers and the alternatives I
+    rejected, is written down in <a href="https://github.com/Moiz-36/erasure-proof/blob/main/DECISIONS.md">DECISIONS.md</a>.
+  </p>
+
+  <h2>What's next</h2>
+  <ul>
+    <li>Timestamping the root hash with OpenTimestamps, so a report is fixed the moment it's written, not when it's sent.</li>
+    <li>Exemptions for records a law says to keep, such as invoices, which should leave the RAG but stay at the source.</li>
+    <li>A second vector database behind the same store adapter.</li>
+    <li>The public release in January 2027.</li>
+  </ul>
+
+  <blockquote>An erasure is only as good as the copy you forgot. Most of this tool is about finding those copies, and being honest about the ones it can't reach.</blockquote>
+</Post>

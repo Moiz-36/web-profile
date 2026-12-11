@@ -1,0 +1,140 @@
+---
+import Post from '../../layouts/Post.astro';
+import Pipeline from '../../components/writing/Pipeline.astro';
+
+const weights = [
+  ['Data Subject Rights', 13, 20],
+  ['Third Parties & Transfers', 6, 20],
+  ['Transparency & Controller Identity', 6, 15],
+  ['Legal Basis & Consent', 8, 15],
+  ['Data Collection & Use', 6, 10],
+  ['Data Retention', 3, 10],
+  ['Security & Breach Response', 5, 10],
+] as const;
+---
+<Post
+  slug="how-gradr-works"
+  lead="Gradr reads a privacy policy the way an auditor would. It checks the policy against 47 GDPR requirements and shows the exact passage behind every verdict, so you can see why it decided what it did."
+  facts={[
+    { label: 'Built', value: 'July 2026' },
+    { label: 'Requirements', value: '47 in 7 categories' },
+    { label: 'Model', value: 'NLI cross-encoder' },
+    { label: 'Runs on', value: 'Google Cloud Run' },
+  ]}
+>
+  <p>
+    A privacy policy is often thousands of words long, and checking one by hand against every GDPR obligation
+    takes hours. The obvious shortcut, searching for keywords, doesn't work. "We keep your data for two years"
+    meets the retention requirement without ever using the word "retention". And a policy can say "retention"
+    ten times without ever giving a period.
+  </p>
+  <p>
+    So Gradr doesn't look for words. For each requirement it finds the most relevant passages and asks a model a
+    narrower question: does this passage actually state that?
+  </p>
+
+  <h2>How it works</h2>
+  <figure class="fig">
+    <div class="frame">
+      <Pipeline
+        title="Gradr's pipeline from policy to report"
+        steps={[['Ingest', 'PDF, text or link'], ['Split', 'into passages'], ['Retrieve', 'top 5 per check'], ['Verify', 'does it entail?'], ['Score', 'weighted'], ['Report', 'with evidence']]}
+        highlight={[3]}
+      />
+    </div>
+    <figcaption><b>Fig. 1</b>One check. Retrieval narrows 47 questions down to a few passages each; the model only has to judge those passages instead of the whole policy.</figcaption>
+  </figure>
+
+  <h3>Ingest: three ways in, one shape out</h3>
+  <p>
+    A policy arrives as a PDF, pasted text or a link. Each has its own loader, and all three implement the same
+    interface, so the rest of the pipeline never knows where the text came from. Give it a company's homepage and
+    the link loader finds the policy itself: it collects privacy links from the whole page, footer included, falls
+    back to common paths like <code>/privacy</code>, and accepts the first page that reads like a real policy.
+  </p>
+
+  <h3>Retrieve, then verify</h3>
+  <p>
+    The passages are embedded with a small sentence-transformer model (<code>all-MiniLM-L6-v2</code>) and stored in
+    ChromaDB. For each of the 47 requirements, Gradr retrieves the five most relevant passages.
+  </p>
+  <p>
+    Then comes the part that makes it more than search. A natural language inference (NLI) cross-encoder,
+    <code>nli-deberta-v3-small</code>, reads each requirement and passage together and gives the probability that
+    the passage <em>entails</em> the requirement. The best passage decides the verdict:
+  </p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Entailment probability</th><th>Verdict</th><th class="n">Counts as</th></tr></thead>
+      <tbody>
+        <tr><td>0.70 or more</td><td>Satisfied</td><td class="n">1</td></tr>
+        <tr><td>0.35 to 0.70</td><td>Partial</td><td class="n">0.5</td></tr>
+        <tr><td>below 0.35</td><td>Missing</td><td class="n">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Every verdict keeps its passage and its confidence. That was the point of the design: a score without the
+    sentence behind it can't be checked, and a compliance tool you can't check is not worth much.
+  </p>
+
+  <h3>Score: weights you can swap</h3>
+  <p>
+    Verdicts roll up into a score per category, and categories into an overall score with weights. The weights
+    are a constructor argument, not hard-coded, so supporting another regulation means writing a new
+    requirements file and passing its weights in.
+  </p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Category</th><th class="n">Checks</th><th class="n">Weight</th></tr></thead>
+      <tbody>
+        {weights.map(([c, n, w]) => <tr><td>{c}</td><td class="n">{n}</td><td class="n">{w}%</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The list only includes what can be seen in a public policy. Obligations that are internal to a company, such
+    as records of processing or impact assessments, can't be observed from outside, so they are left out on
+    purpose rather than guessed.
+  </p>
+
+  <h2>A real check</h2>
+  <figure class="fig">
+    <video src="/videos/gradr.mp4" poster="/videos/gradr.jpg" controls muted playsinline preload="metadata" aria-label="Gradr checking a privacy policy"></video>
+    <figcaption><b>Fig. 2</b>Recorded on the live app in December 2026: checking Basecamp's privacy policy from its link, then opening the evidence for Article 17, the right to erasure. Only the waiting is cut.</figcaption>
+  </figure>
+  <p>
+    On that run Gradr scored the policy 50%: 23 requirements satisfied, 23 missing and 1 partial. Data Retention
+    scored 100%, Security and Breach Response 20%. The Article 17 check was satisfied at 99.7%, and the evidence
+    panel shows the passage about having personal information erased.
+  </p>
+  <p>
+    Some verdicts sit right at the edge, which is why the report shows the confidence next to each one. A
+    "missing" at 11% is worth reading by hand before anyone acts on it.
+  </p>
+
+  <h2>Engineering choices</h2>
+  <ul>
+    <li><strong>Interfaces at every seam.</strong> Loaders, the vector store and the evaluator are abstract classes. The NLI model can be replaced without touching ingestion, storage or scoring.</li>
+    <li><strong>Background jobs with progress.</strong> A full check takes a while, so it runs as a job and the page polls it: "Reviewing requirement 12 of 47".</li>
+    <li><strong>Nothing kept.</strong> Each uploaded policy is indexed in its own namespace, which is deleted when the check finishes.</li>
+    <li><strong>Cheap to host.</strong> One Docker container with both models baked in, on Cloud Run with scale-to-zero. The first check after a quiet period takes up to a minute while the models load.</li>
+  </ul>
+
+  <h2>What it can't do yet</h2>
+  <ul>
+    <li>It is automated screening, not legal advice. A qualified person should review the verdicts.</li>
+    <li>I don't yet know its precision and recall, because there is no labelled evaluation set. That is the most important gap.</li>
+    <li>Pages that build the policy with JavaScript, or block automated requests, need the paste or PDF route.</li>
+    <li>The job queue lives in memory, so the service is capped at one instance. Fine for a demo, not for production.</li>
+  </ul>
+
+  <h2>What's next</h2>
+  <ul>
+    <li>A labelled set of policies, to measure how often each verdict is right.</li>
+    <li>More regulations, such as DORA and UK GDPR, using the swappable weights.</li>
+    <li>Policies in other languages.</li>
+  </ul>
+
+  <blockquote>A score without the passage behind it is just a number. Gradr's job is to show its working.</blockquote>
+</Post>

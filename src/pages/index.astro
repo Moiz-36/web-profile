@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Checker from '../components/Checker.astro';
 import { projects, more, site } from '../data/projects';
+import { posts, postFor } from '../data/posts';
 ---
 <Base
   title="Moiz Mansoor"
@@ -34,7 +35,8 @@ import { projects, more, site } from '../data/projects';
           <p>{p.summary}</p>
           <div class="stack">{p.stack.join(' · ')}</div>
           <div class="links">
-            <a href={`/projects/${p.slug}`}>Read more</a>
+            {postFor(p.slug) && <a href={`/writing/${postFor(p.slug)!.slug}`}>How it works</a>}
+            <a href={`/projects/${p.slug}`}>Project page</a>
             {p.demo && <a href={p.demo}>Live Demo</a>}
             <a href={p.github}>GitHub</a>
           </div>
@@ -55,6 +57,16 @@ import { projects, more, site } from '../data/projects';
         </>
       ))}
     </p>
+  </section>
+
+  <section class="wrap" id="writing" aria-labelledby="wh2">
+    <h2 id="wh2">Writing</h2>
+    <ul class="wl">
+      {posts.map((w) => (
+        <li><a href={`/writing/${w.slug}`}><span class="wt">{w.title}</span><span class="ws">{w.summary}</span></a><span class="wm">{w.readMinutes} min</span></li>
+      ))}
+    </ul>
+    <p class="more"><a href="/writing">All writing</a></p>
   </section>
 
   <section class="wrap" id="also" aria-labelledby="ah2">
@@ -95,6 +107,13 @@ import { projects, more, site } from '../data/projects';
   .ph h3 a{text-decoration:none}
   .proj p{margin:var(--space-2) 0 0;max-width:62ch}
   .more{color:var(--text-secondary);font-size:var(--text-base);border-top:1px solid var(--border-subtle);padding-top:var(--space-5)}
+  .wl{list-style:none;margin:0;padding:0}
+  .wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-4);align-items:baseline;border-top:1px solid var(--border-subtle);padding:var(--space-4) 0}
+  .wl a{text-decoration:none;display:grid;gap:2px}
+  .wt{font:600 var(--text-lg) var(--font-display)}
+  .wl a:hover .wt{color:var(--interactive-primary)}
+  .ws{color:var(--text-secondary);font-size:var(--text-sm)}
+  .wm{color:var(--text-secondary);font-size:var(--text-sm);white-space:nowrap}
   .also{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-4)}
   .also li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--space-4);border-top:1px solid var(--border-subtle);padding-top:var(--space-4)}
   .also span{color:var(--text-secondary);font-size:var(--text-sm)}

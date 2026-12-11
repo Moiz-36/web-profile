@@ -1,0 +1,128 @@
+---
+import Post from '../../layouts/Post.astro';
+
+const layers = [
+  ['Router', 'parses the request, calls a service, commits', 'never touches the database or holds business rules'],
+  ['Service', 'business rules, ownership and permission checks', 'never imports SQLAlchemy or knows about HTTP'],
+  ['Repository', 'one query per method', 'the only layer that writes select, update or delete'],
+  ['Model', 'table definitions', 'no ORM relationships anywhere'],
+];
+const providers = [
+  ['PostgreSQL + PostGIS', 'Supabase in production, Docker locally'],
+  ['Redis cache', 'optional; fails open if missing'],
+  ['Real data APIs', 'advisories, places, flights, hotels, weather'],
+  ['AI provider', 'Groq hosted, Ollama for local work'],
+];
+---
+<Post
+  slug="how-wandersafe-works"
+  lead="WanderSafe plans trips and shows safety information from three government sources. When it has no real data for something, it says so instead of guessing."
+  facts={[
+    { label: 'Built', value: '2026, solo' },
+    { label: 'Frontend', value: 'React 19, TypeScript' },
+    { label: 'Backend', value: 'FastAPI, PostgreSQL' },
+    { label: 'Safety data', value: 'US, UK and Canada' },
+  ]}
+>
+  <p>
+    Independent travellers stitch together a maps app, a booking site, a general chatbot and, if they think of it,
+    separate government safety advisories. WanderSafe puts those in one place. I built it alone to practise
+    building something production-grade rather than a toy: a layered backend, real tests and real data.
+  </p>
+
+  <h2>One rule: never invent</h2>
+  <p>
+    For most apps, a made-up answer is sloppy. For a safety app it is dangerous. So the product has one rule that
+    shapes everything else: if WanderSafe doesn't have real data, it says so.
+  </p>
+  <ul>
+    <li><strong>Safety levels come from three governments:</strong> the US State Department, the UK Foreign Office and the Government of Canada. They also decide which destinations get suggested, not just which badge is shown.</li>
+    <li><strong>No default "safe".</strong> No advisory shows as "no active advisories", never as a green tick.</li>
+    <li><strong>Country and region level only.</strong> No affordable source gives reliable street-level safety data worldwide, so the app doesn't pretend to.</li>
+    <li><strong>Travellers' own reports stay separate.</strong> They are shown next to the official data once enough come in, never blended into it.</li>
+    <li><strong>The assistant looks things up.</strong> Ask Clara answers safety and trip questions from real data, and finds real nearby places instead of guessing.</li>
+  </ul>
+
+  <h2>Architecture</h2>
+  <figure class="fig">
+    <div class="frame">
+      <svg class="dg" viewBox="0 0 900 270" role="img" aria-labelledby="ws1">
+        <title id="ws1">Browser app talks to one FastAPI backend, which uses a database, a cache, real data APIs and an AI provider</title>
+        <rect class="box" x="20" y="95" width="200" height="80" rx="10" />
+        <text class="t" x="120" y="128" text-anchor="middle">Browser</text>
+        <text class="s" x="120" y="150" text-anchor="middle">React 19, TypeScript, Vite</text>
+        <path class="ln" d="M220 135 H297" /><polygon class="ah" points="300,135 293,131 293,139" />
+        <rect class="box acc" x="300" y="95" width="210" height="80" rx="10" />
+        <text class="t" x="405" y="128" text-anchor="middle">FastAPI backend</text>
+        <text class="s" x="405" y="150" text-anchor="middle">/api/v1, one process</text>
+        {providers.map(([t, s], i) => {
+          const y = 14 + i * 62;
+          const cy = y + 25;
+          return (
+            <g>
+              <path class={`ln${i === 1 ? ' dash' : ''}`} d={`M510 135 C 560 135, 560 ${cy}, 608 ${cy}`} />
+              <circle cx="608" cy={cy} r="3" class="ah" />
+              <rect class={`box${i === 1 ? ' dash' : ''}`} x="612" y={y} width="270" height="50" rx="8" />
+              <text class="t" x="628" y={cy - 2}>{t}</text>
+              <text class="s" x="628" y={cy + 15}>{s}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+    <figcaption><b>Fig. 1</b>The system. Switching between local and production is one setting each: the database connection string and the AI provider. The dashed cache is optional, so the app keeps working, only slower, if it's missing.</figcaption>
+  </figure>
+
+  <h3>Four layers, one direction</h3>
+  <p>
+    The backend follows one rule everywhere: each layer only calls the one below it, and each has things it must
+    never do.
+  </p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Layer</th><th>Does</th><th>Never</th></tr></thead>
+      <tbody>
+        {layers.map(([l, d, n]) => <tr><td><strong>{l}</strong></td><td>{d}</td><td>{n}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The least usual choice is the last row. There are no ORM relationship declarations in any of the 15+ models.
+    Every time one entity needs another, it goes through a repository query you can read top to bottom. That
+    rules out hidden lazy loading, which can quietly fire extra queries or leak data across an ownership boundary.
+  </p>
+  <p>
+    Dependencies are wired in one place. Adding a feature means adding new functions there; existing ones are never
+    edited.
+  </p>
+
+  <h3>The bug that kept coming back</h3>
+  <p>
+    The database session rolls back on an error but never commits on its own. Every endpoint that writes must
+    commit explicitly after the service has changed the data. Forgetting it doesn't raise an error; the change just
+    disappears. It caught me in the trips endpoints and in sign-up, so now every new write endpoint is checked for
+    it rather than assumed.
+  </p>
+
+  <figure class="fig">
+    <video src="/videos/wandersafe.mp4" poster="/videos/wandersafe.jpg" controls muted playsinline preload="metadata" aria-label="WanderSafe landing page"></video>
+    <figcaption><b>Fig. 2</b>The live app's public landing page, recorded in December 2026. It runs on a free hosting tier, so the first visit after a quiet spell can take up to a minute to wake up.</figcaption>
+  </figure>
+
+  <h2>What it does</h2>
+  <ul>
+    <li>Plans a trip from a plain-English description, with days grouped around one area instead of zigzagging across the map.</li>
+    <li>Area Safety Check: the government advisory data for any place, no trip needed.</li>
+    <li>Real flight and hotel results you can attach to a trip.</li>
+    <li>Mark Safe: one tap emails your trusted contacts that you're okay.</li>
+    <li>Shared trips with editors and viewers, and expense splitting with "who owes who".</li>
+  </ul>
+
+  <h2>What it can't do</h2>
+  <ul>
+    <li>Safety data stops at country and region level, by design.</li>
+    <li>It runs on free hosting, so it is slow to wake and not built for heavy traffic.</li>
+  </ul>
+
+  <blockquote>For a safety app, "we don't know" is a feature, not a gap.</blockquote>
+</Post>
