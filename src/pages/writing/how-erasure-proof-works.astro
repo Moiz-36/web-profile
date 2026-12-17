@@ -74,7 +74,7 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
   </figure>
 
   <p>
-    There is a second, quieter problem: namesakes. The company may have two customers called Fred Hernandez. A
+    There is a second, easily missed problem: namesakes. The company may have two customers called Fred Hernandez. A
     tool that deletes every document with that name deletes the wrong person's data, which is its own GDPR
     problem.
   </p>
@@ -149,7 +149,7 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
 
   <figure class="fig">
     <video src="/videos/erasure-proof.mp4" poster="/videos/erasure-proof.jpg" controls muted playsinline preload="metadata" aria-label="Erasure Proof erasing one person in a terminal"></video>
-    <figcaption><b>Fig. 4</b>Real output on the synthetic dataset, with only the waiting cut: find, erase and verify one person, then check the deletion report against its root hash. The yellow WARN lines are hits handed to a person instead of erased, so the run ends complete, pending review.</figcaption>
+    <figcaption><b>Fig. 4</b>Command-line output on the synthetic dataset, with only the waiting cut: find, erase and verify one person, then check the deletion report against its root hash. The yellow WARN lines are hits handed to a person instead of erased, so the run ends complete, pending review.</figcaption>
   </figure>
 
   <h3>1. Find: strong evidence or a person decides</h3>
@@ -288,7 +288,7 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
     The report's status decides what the company may tell the person. <code>complete</code> means Verify passed and
     nothing waits for a human. <code>complete_pending_review</code> means it passed but name-only records still need
     a decision, and the confirmation says how many. <code>incomplete</code> and <code>nothing_found</code> produce no
-    confirmation at all. The example report in the repository is one real run: 27 actions, 3 probes, 8 gaps, and
+    confirmation at all. The example report in the repository is one complete run: 27 actions, 3 probes, 8 gaps, and
     12 records awaiting review.
   </p>
 
@@ -322,7 +322,7 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
     <li>The root hash only proves which report is the original once it has been sent. Until then, an insider could swap in a consistent fake.</li>
     <li>It doesn't decide who may run an erasure or whether a request is genuine. That is the company's request process.</li>
     <li>Answers the RAG already gave to other users can't be taken back.</li>
-    <li>The dataset is synthetic: generated names, templates, and a small model paraphrasing the text. Real documents, especially German ones, will be messier.</li>
+    <li>The dataset is synthetic: generated names, templates, and a small model paraphrasing the text. Production documents, especially German ones, will be messier.</li>
   </ul>
 
   <h2>Results</h2>
@@ -352,5 +352,5 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
     <li>The public release in January 2027.</li>
   </ul>
 
-  <blockquote>An erasure is only as good as the copy you forgot. Most of this tool is about finding those copies, and being honest about the ones it can't reach.</blockquote>
+  <blockquote>“An erasure is only as good as the copy you forgot. Most of this tool is about finding those copies, and being honest about the ones it can't reach.”</blockquote>
 </Post>

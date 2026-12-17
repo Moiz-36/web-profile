@@ -50,7 +50,7 @@ const weights = [
     A policy arrives as a PDF, pasted text or a link. Each has its own loader, and all three implement the same
     interface, so the rest of the pipeline never knows where the text came from. Give it a company's homepage and
     the link loader finds the policy itself: it collects privacy links from the whole page, footer included, falls
-    back to common paths like <code>/privacy</code>, and accepts the first page that reads like a real policy.
+    back to common paths like <code>/privacy</code>, and accepts the first page that reads like a privacy policy.
   </p>
 
   <h3>Retrieve, then verify</h3>
@@ -98,7 +98,7 @@ const weights = [
     purpose rather than guessed.
   </p>
 
-  <h2>A real check</h2>
+  <h2>One check, start to finish</h2>
   <figure class="fig">
     <video src="/videos/gradr.mp4" poster="/videos/gradr.jpg" controls muted playsinline preload="metadata" aria-label="Gradr checking a privacy policy"></video>
     <figcaption><b>Fig. 2</b>Recorded on the live app in December 2026: checking Basecamp's privacy policy from its link, then opening the evidence for Article 17, the right to erasure. Only the waiting is cut.</figcaption>
@@ -117,8 +117,8 @@ const weights = [
   <ul>
     <li><strong>Interfaces at every seam.</strong> Loaders, the vector store and the evaluator are abstract classes. The NLI model can be replaced without touching ingestion, storage or scoring.</li>
     <li><strong>Background jobs with progress.</strong> A full check takes a while, so it runs as a job and the page polls it: "Reviewing requirement 12 of 47".</li>
-    <li><strong>Nothing kept.</strong> Each uploaded policy is indexed in its own namespace, which is deleted when the check finishes.</li>
-    <li><strong>Cheap to host.</strong> One Docker container with both models baked in, on Cloud Run with scale-to-zero. The first check after a quiet period takes up to a minute while the models load.</li>
+    <li><strong>No policy is kept after a check.</strong> Each uploaded policy is indexed in its own namespace, which is deleted when the check finishes.</li>
+    <li><strong>Cheap to host on Cloud Run.</strong> One Docker container with both models baked in, scaled to zero when idle. The first check after an idle period takes up to a minute while the models load.</li>
   </ul>
 
   <h2>What it can't do yet</h2>
@@ -136,5 +136,5 @@ const weights = [
     <li>Policies in other languages.</li>
   </ul>
 
-  <blockquote>A score without the passage behind it is just a number. Gradr's job is to show its working.</blockquote>
+  <blockquote>“A score without the passage behind it is just a number. Gradr's job is to show its working.”</blockquote>
 </Post>

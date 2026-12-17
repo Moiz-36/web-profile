@@ -15,13 +15,14 @@ const project = post.project ? projects.find((p) => p.slug === post.project) : u
 const i = posts.findIndex((p) => p.slug === slug);
 const next = posts[(i + 1) % posts.length];
 ---
-<Base title={`${post.title} · Moiz Mansoor`} description={post.summary}>
+<Base title={`${post.title} – Moiz Mansoor`} description={post.summary}>
   <article class="post">
     <header class="ph">
       <a class="back" href="/writing">← Writing</a>
       <p class="meta">
-        {post.date} · {post.readMinutes} min read
-        {project && <> · part of <a href={`/projects/${project.slug}`}>{project.name}</a></>}
+        <span>{post.date}</span>
+        <span>{post.readMinutes} minute read</span>
+        {project && <span>Part of <a href={`/projects/${project.slug}`}>{project.name}</a></span>}
       </p>
       <h1>{post.title}</h1>
       <p class="lead">{lead}</p>
@@ -56,7 +57,7 @@ const next = posts[(i + 1) % posts.length];
   .post{max-width:1000px;margin:0 auto;padding:var(--space-12) max(var(--space-5),4vw) var(--space-16)}
   .post .ph,.post .body>*:not(.fig):not(.wide),.post .pf{max-width:680px;margin-left:auto;margin-right:auto}
   .post .back{font-size:var(--text-sm);color:var(--text-secondary);text-decoration:none}
-  .post .meta{font-size:var(--text-sm);color:var(--text-secondary);margin:var(--space-6) 0 var(--space-2)}
+  .post .meta{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-5);font-size:var(--text-sm);color:var(--text-secondary);margin:var(--space-6) 0 var(--space-2)}
   .post h1{font-size:var(--display-lg);font-weight:700}
   .post .lead{font-size:clamp(19px,2.4vw,22px);line-height:1.5;margin:var(--space-4) 0 0}
   .post .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:var(--space-4);margin:var(--space-8) 0 0;padding:var(--space-4) 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)}
@@ -72,12 +73,12 @@ const next = posts[(i + 1) % posts.length];
   .post .body code{font:0.88em var(--font-mono);background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:1px 5px}
   .post .body pre{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-border);border-radius:var(--radius-md);padding:var(--space-4);font:13px/1.65 var(--font-mono);overflow-x:auto;margin:var(--space-6) auto}
   .post .body pre code{background:none;border:0;padding:0;font:inherit}
-  .post .body blockquote{margin:var(--space-6) auto;padding:var(--space-2) 0 var(--space-2) var(--space-5);border-left:3px solid var(--interactive-primary);font-size:clamp(19px,2.2vw,21px);line-height:1.5}
+  .post .body blockquote{margin:var(--space-10) auto;padding:0;font:500 clamp(21px,2.6vw,25px)/1.4 var(--font-display);letter-spacing:-.01em;hanging-punctuation:first;text-indent:-.42em}
 
   .post .fig{margin:var(--space-10) auto;max-width:900px}
   .post .fig figcaption{max-width:680px;margin:var(--space-3) auto 0;font-size:var(--text-sm);line-height:1.55;color:var(--text-secondary)}
   .post .fig figcaption b{color:var(--text-primary);font-weight:600;margin-right:6px}
-  .post .fig .frame{border:1px solid var(--border-subtle);border-radius:var(--radius-lg);background:var(--surface-raised);padding:var(--space-5);overflow-x:auto}
+  .post .fig .frame{padding:var(--space-2) 0;overflow-x:auto}
   .post .fig svg{display:block;width:100%;height:auto;min-width:560px}
   .post .fig video{display:block;width:100%;height:auto;border-radius:var(--radius-lg);border:1px solid var(--code-border);background:var(--code-bg)}
 
@@ -94,7 +95,7 @@ const next = posts[(i + 1) % posts.length];
   .post .bar .track{height:18px;background:color-mix(in srgb,var(--text-secondary) 14%,transparent);border-radius:var(--radius-sm);overflow:hidden}
   .post .bar .fill{height:100%;background:var(--text-secondary);border-radius:var(--radius-sm)}
   .post .bar.me .fill{background:var(--interactive-primary)}
-  .post .bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .post .bar .v{text-align:right;font-variant-numeric:tabular-nums slashed-zero;font-weight:600}
   @media(max-width:600px){.post .bar{grid-template-columns:minmax(0,1fr) 3em}.post .bar .track{grid-column:1/-1;grid-row:2}}
 
   .post .pf{margin-top:var(--space-16);padding-top:var(--space-6);border-top:1px solid var(--border-subtle)}

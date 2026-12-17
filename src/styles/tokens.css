@@ -10,22 +10,23 @@
 :root {
   /* ---------- 1. Base values ---------- */
 
-  /* Warm grey scale */
-  --stone-0: #ffffff;
-  --stone-50: #fbfaf8;
-  --stone-200: #e4dfd8;
-  --stone-400: #9c948b;
-  --stone-500: #8f877e;
-  --stone-600: #6b645d;
-  --stone-800: #26221f;
-  --stone-850: #2a2522;
-  --stone-900: #151210;
-  --stone-925: #0f0d0c;
-  --stone-950: #0c0a09;
-  --ink-light: #171412;
-  --ink-dark: #ece8e3;
-  --paper-code: #e6e1db;
-  --stone-code-dim: #8a8178;
+  /* Neutral grey scale: one hue family (pure neutral), no warm or cool tint */
+  --gray-0: #ffffff;
+  --gray-50: #f5f5f5;
+  --gray-200: #e3e3e3;
+  --gray-400: #a3a3a3;
+  --gray-500: #8a8a8a;
+  --gray-600: #5c5c5c;
+  --gray-700: #6b6b6b;
+  --gray-800: #262626;
+  --gray-850: #2b2b2b;
+  --gray-900: #141414;
+  --gray-925: #0f0f0f;
+  --gray-950: #0a0a0a;
+  --ink-light: #111111;
+  --ink-dark: #ededed;
+  --paper-code: #e5e5e5;
+  --gray-code-dim: #8c8c8c;
 
   /* Accent and status colours */
   --cobalt-600: #2447e6;
@@ -77,26 +78,26 @@
   /* ---------- 2. Meaning ---------- */
 
   color-scheme: light dark;
-  --surface-page: light-dark(var(--stone-50), var(--stone-950));
-  --surface-raised: light-dark(var(--stone-0), var(--stone-900));
+  --surface-page: light-dark(var(--gray-0), var(--gray-950));
+  --surface-raised: light-dark(var(--gray-50), var(--gray-900));
   --text-primary: light-dark(var(--ink-light), var(--ink-dark));
-  --text-secondary: light-dark(var(--stone-600), var(--stone-400));
-  --border-subtle: light-dark(var(--stone-200), var(--stone-800));
+  --text-secondary: light-dark(var(--gray-600), var(--gray-400));
+  --border-subtle: light-dark(var(--gray-200), var(--gray-800));
   /* Borders that show where to click or type: at least 3:1 against the page */
-  --border-control: light-dark(var(--stone-500), var(--stone-600));
+  --border-control: light-dark(var(--gray-500), var(--gray-700));
   --border-focus: light-dark(var(--cobalt-600), var(--cobalt-300));
   --interactive-primary: light-dark(var(--cobalt-600), var(--cobalt-300));
   /* Text on an interactive-primary background */
-  --text-on-accent: light-dark(var(--stone-0), var(--stone-950));
+  --text-on-accent: light-dark(var(--gray-0), var(--gray-950));
   --status-pass: light-dark(var(--green-700), var(--green-400));
   --status-partial: light-dark(var(--amber-800), var(--amber-400));
   --status-missing: light-dark(var(--red-700), var(--red-400));
 
   /* Code and terminal blocks stay dark in both themes */
-  --surface-code: var(--stone-925);
-  --border-code: var(--stone-850);
+  --surface-code: var(--gray-925);
+  --border-code: var(--gray-850);
   --text-code: var(--paper-code);
-  --text-code-dim: var(--stone-code-dim);
+  --text-code-dim: var(--gray-code-dim);
 
   /* ---------- 3. Components ---------- */
 

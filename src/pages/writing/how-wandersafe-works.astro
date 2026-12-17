@@ -10,13 +10,13 @@ const layers = [
 const providers = [
   ['PostgreSQL + PostGIS', 'Supabase in production, Docker locally'],
   ['Redis cache', 'optional; fails open if missing'],
-  ['Real data APIs', 'advisories, places, flights, hotels, weather'],
+  ['Data APIs', 'advisories, places, flights, hotels, weather'],
   ['AI provider', 'Groq hosted, Ollama for local work'],
 ];
 ---
 <Post
   slug="how-wandersafe-works"
-  lead="WanderSafe plans trips and shows safety information from three government sources. When it has no real data for something, it says so instead of guessing."
+  lead="WanderSafe plans trips and shows safety information from three government sources. When it has no data for something, it says so instead of guessing."
   facts={[
     { label: 'Built', value: '2026, solo' },
     { label: 'Frontend', value: 'React 19, TypeScript' },
@@ -27,27 +27,27 @@ const providers = [
   <p>
     Independent travellers stitch together a maps app, a booking site, a general chatbot and, if they think of it,
     separate government safety advisories. WanderSafe puts those in one place. I built it alone to practise
-    building something production-grade rather than a toy: a layered backend, real tests and real data.
+    building something production-grade rather than a toy: a layered backend, a test suite, and live data from official sources.
   </p>
 
   <h2>One rule: never invent</h2>
   <p>
     For most apps, a made-up answer is sloppy. For a safety app it is dangerous. So the product has one rule that
-    shapes everything else: if WanderSafe doesn't have real data, it says so.
+    shapes everything else: if WanderSafe has no data for something, it says so.
   </p>
   <ul>
     <li><strong>Safety levels come from three governments:</strong> the US State Department, the UK Foreign Office and the Government of Canada. They also decide which destinations get suggested, not just which badge is shown.</li>
     <li><strong>No default "safe".</strong> No advisory shows as "no active advisories", never as a green tick.</li>
     <li><strong>Country and region level only.</strong> No affordable source gives reliable street-level safety data worldwide, so the app doesn't pretend to.</li>
     <li><strong>Travellers' own reports stay separate.</strong> They are shown next to the official data once enough come in, never blended into it.</li>
-    <li><strong>The assistant looks things up.</strong> Ask Clara answers safety and trip questions from real data, and finds real nearby places instead of guessing.</li>
+    <li><strong>The assistant looks things up.</strong> Ask Clara answers safety and trip questions from the advisory data, and looks up nearby places from Google Places instead of guessing.</li>
   </ul>
 
   <h2>Architecture</h2>
   <figure class="fig">
     <div class="frame">
       <svg class="dg" viewBox="0 0 900 270" role="img" aria-labelledby="ws1">
-        <title id="ws1">Browser app talks to one FastAPI backend, which uses a database, a cache, real data APIs and an AI provider</title>
+        <title id="ws1">Browser app talks to one FastAPI backend, which uses a database, a cache, data APIs and an AI provider</title>
         <rect class="box" x="20" y="95" width="200" height="80" rx="10" />
         <text class="t" x="120" y="128" text-anchor="middle">Browser</text>
         <text class="s" x="120" y="150" text-anchor="middle">React 19, TypeScript, Vite</text>
@@ -89,7 +89,7 @@ const providers = [
   <p>
     The least usual choice is the last row. There are no ORM relationship declarations in any of the 15+ models.
     Every time one entity needs another, it goes through a repository query you can read top to bottom. That
-    rules out hidden lazy loading, which can quietly fire extra queries or leak data across an ownership boundary.
+    rules out hidden lazy loading, which can fire extra queries without anyone noticing or leak data across an ownership boundary.
   </p>
   <p>
     Dependencies are wired in one place. Adding a feature means adding new functions there; existing ones are never
@@ -106,14 +106,14 @@ const providers = [
 
   <figure class="fig">
     <video src="/videos/wandersafe.mp4" poster="/videos/wandersafe.jpg" controls muted playsinline preload="metadata" aria-label="WanderSafe landing page"></video>
-    <figcaption><b>Fig. 2</b>The live app's public landing page, recorded in December 2026. It runs on a free hosting tier, so the first visit after a quiet spell can take up to a minute to wake up.</figcaption>
+    <figcaption><b>Fig. 2</b>The live app's public landing page, recorded in December 2026. It runs on a free hosting tier, so the first visit after an idle spell can take up to a minute to wake up.</figcaption>
   </figure>
 
   <h2>What it does</h2>
   <ul>
     <li>Plans a trip from a plain-English description, with days grouped around one area instead of zigzagging across the map.</li>
     <li>Area Safety Check: the government advisory data for any place, no trip needed.</li>
-    <li>Real flight and hotel results you can attach to a trip.</li>
+    <li>Live flight and hotel results you can attach to a trip.</li>
     <li>Mark Safe: one tap emails your trusted contacts that you're okay.</li>
     <li>Shared trips with editors and viewers, and expense splitting with "who owes who".</li>
   </ul>
@@ -124,5 +124,5 @@ const providers = [
     <li>It runs on free hosting, so it is slow to wake and not built for heavy traffic.</li>
   </ul>
 
-  <blockquote>For a safety app, "we don't know" is a feature, not a gap.</blockquote>
+  <blockquote>“For a safety app, "we don't know" is a feature, not a gap.”</blockquote>
 </Post>

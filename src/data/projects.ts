@@ -44,7 +44,7 @@ export const projects: Project[] = [
     github: 'https://github.com/Moiz-36/erasure-proof',
     video: '/videos/erasure-proof.mp4',
     poster: '/videos/erasure-proof.jpg',
-    videoCaption: 'Real output on the synthetic dataset: find, erase and verify one person, then check the deletion report.',
+    videoCaption: 'Command-line output on the synthetic dataset: find, erase and verify one person, then check the deletion report.',
   },
   {
     slug: 'gradr',

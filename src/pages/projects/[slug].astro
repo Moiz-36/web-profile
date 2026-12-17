@@ -10,7 +10,7 @@ const { p } = Astro.props;
 const i = projects.findIndex((x) => x.slug === p.slug);
 const next = projects[(i + 1) % projects.length];
 ---
-<Base title={`${p.name} · Moiz Mansoor`} description={p.summary}>
+<Base title={`${p.name} – Moiz Mansoor`} description={p.summary}>
   <main class="wrap">
     <a class="back" href="/#projects">← All projects</a>
     <div class="ph">
@@ -46,7 +46,7 @@ const next = projects[(i + 1) % projects.length];
     </section>
     <section>
       <h2>Stack</h2>
-      <p class="chips">{p.stack.map((s) => <span>{s}</span>)}</p>
+      <p class="stacktext">{p.stack.join(", ")}</p>
     </section>
 
     <nav class="nextp">
@@ -69,8 +69,6 @@ const next = projects[(i + 1) % projects.length];
   section p,section ul{margin:0;max-width:62ch}
   ul{padding-left:var(--space-5)}
   li{margin:var(--space-2) 0}
-  .chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-  .chips span{border:1px solid var(--border-subtle);border-radius:var(--pill-radius);padding:3px var(--space-3);font-size:var(--text-sm);background:var(--surface-raised)}
   .nextp{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-14);padding-top:var(--space-5);border-top:1px solid var(--border-subtle)}
   .nextp span{color:var(--text-secondary);font-size:var(--text-sm)}
   .nextp a{font-weight:600;font-family:var(--font-display);font-size:var(--text-lg)}

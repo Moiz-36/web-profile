@@ -18,7 +18,7 @@ import { posts, postFor } from '../data/posts';
       <a class="btn" href={site.linkedin}>LinkedIn</a>
       <a class="btn" href={site.cv}>CV (PDF)</a>
     </div>
-    <p class="hint">{site.email} · press <kbd>?</kbd> for shortcuts</p>
+    <p class="hint"><span>{site.email}</span><span>Press <kbd>?</kbd> for keyboard shortcuts</span></p>
   </header>
 
   <Checker />
@@ -33,7 +33,7 @@ import { posts, postFor } from '../data/posts';
             <span class={`st ${p.status}`}>{p.status}</span>
           </div>
           <p>{p.summary}</p>
-          <div class="stack">{p.stack.join(' · ')}</div>
+          <div class="stack">{p.stack.join(', ')}</div>
           <div class="links">
             {postFor(p.slug) && <a href={`/writing/${postFor(p.slug)!.slug}`}>How it works</a>}
             <a href={`/projects/${p.slug}`}>Project page</a>
@@ -70,7 +70,7 @@ import { posts, postFor } from '../data/posts';
   </section>
 
   <section class="wrap" id="also" aria-labelledby="ah2">
-    <h2 id="ah2">Also</h2>
+    <h2 id="ah2">About</h2>
     <ul class="also">
       <li><span>Why Berlin</span><div>I could have continued my studies in the United States with family close by. I moved to Europe on my own instead, to build something myself.</div></li>
       <li><span>2020 – 2024</span><div>Led a small media team in Karachi with two friends. More than 20 clients, from events to long-term corporate work. Planning, shooting, editing and keeping clients happy.</div></li>

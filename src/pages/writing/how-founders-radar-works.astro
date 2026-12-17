@@ -18,8 +18,8 @@ import Pipeline from '../../components/writing/Pipeline.astro';
     happen.
   </p>
   <p>
-    Founder's Radar started small. I built it as a demo for one Berlin compliance startup, tracking two of its real
-    competitors, to show product judgment on a real problem. Once that worked end to end on real data, I rebuilt it
+    Founder's Radar started small. I built it as a demo for one Berlin compliance startup, tracking two of its
+    competitors, Vanta and Drata, to show product judgment on a problem it actually had. Once that worked end to end on live pages, I rebuilt it
     as a product anyone can sign in to and point at their own market.
   </p>
 
@@ -28,7 +28,7 @@ import Pipeline from '../../components/writing/Pipeline.astro';
     <div class="frame">
       <Pipeline
         title="Founder's Radar pipeline from discovery to report"
-        steps={[['Discover', 'competitors'], ['Collect', 'pages'], ['Detect', 'real changes'], ['Analyse', 'what it means'], ['Validate', 'is it true?'], ['Score', 'priority'], ['Report', 'web and PDF']]}
+        steps={[['Discover', 'competitors'], ['Collect', 'pages'], ['Detect', 'changes that matter'], ['Analyse', 'what it means'], ['Validate', 'is it true?'], ['Score', 'priority'], ['Report', 'web and PDF']]}
         highlight={[2, 4]}
       />
     </div>
@@ -45,22 +45,22 @@ import Pipeline from '../../components/writing/Pipeline.astro';
   <h3>Collect</h3>
   <p>
     Collectors fetch each source on schedule, respect <code>robots.txt</code>, and hash the content so any change at
-    all is noticed. Running them against real sites for the first time found bugs synthetic data never would: a
+    all is noticed. Running them against live sites for the first time found bugs synthetic data never would: a
     news source that was a search query rather than a URL, and a page behind Cloudflare.
   </p>
 
   <h3>Detect: the bug that changed the design</h3>
   <p>
     The first change detector compared embeddings of the old and new page. It looked fine on short test pages. On
-    real ones it silently missed <strong>every change past roughly the first 200 words</strong>, because the
+    production pages it silently missed <strong>every change past roughly the first 200 words</strong>, because the
     embedding model only reads the start of a long text. A price change deep in a pricing page simply vanished.
   </p>
   <p>
     I replaced it with a noise-aware word diff that ignores whitespace, punctuation, filler words and copyright
     years, so cosmetic edits never reach the model, and hands only the changed regions on. It is tuned for recall:
-    it may pass a harmless edit to the model, which costs one call, but must never drop a real change. On a
+    it may pass a harmless edit to the model, which costs one call, but must never drop a genuine change. On a
     hand-labelled set of 13 examples it scores precision 1.0 and recall 1.0, including the deep-page price changes
-    the old detector missed. Thirteen examples is small, and growing it with real page pairs is the next job.
+    the old detector missed. Thirteen examples is small, and growing it with page pairs collected from production is the next job.
   </p>
   <p>
     One trade-off I accepted: because bare years count as noise, a change that only moves a year, such as
@@ -111,9 +111,9 @@ import Pipeline from '../../components/writing/Pipeline.astro';
 
   <h2>What's next</h2>
   <ul>
-    <li>Grow the change-detection evaluation set from 13 hand-written examples to real page pairs.</li>
+    <li>Grow the change-detection evaluation set from 13 hand-written examples to page pairs collected from production.</li>
     <li>Email notifications when a new report is ready.</li>
   </ul>
 
-  <blockquote>If the model can't point at the number on the page, the number doesn't go in the report.</blockquote>
+  <blockquote>“If the model can't point at the number on the page, the number doesn't go in the report.”</blockquote>
 </Post>

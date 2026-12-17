@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { posts } from '../../data/posts';
 import { projects } from '../../data/projects';
 ---
-<Base title="Writing · Moiz Mansoor" description="How my projects work, written up properly: architecture, numbers, and what still doesn't work.">
+<Base title="Writing – Moiz Mansoor" description="How my projects work, written up properly: architecture, numbers, and what still doesn't work.">
   <main class="wrap wi">
     <a class="back" href="/">← Moiz Mansoor</a>
     <h1>Writing</h1>
@@ -17,7 +17,7 @@ import { projects } from '../../data/projects';
               <span class="tt">{p.title}</span>
               <span class="sm">{p.summary}</span>
             </a>
-            <span class="mt">{p.date} · {p.readMinutes} min{pr && <> · <span class={`st ${pr.status}`}>{pr.status}</span></>}</span>
+            <span class="mt"><span>{p.date}</span><span>{p.readMinutes} min</span>{pr && <span class={`st ${pr.status}`}>{pr.status}</span>}</span>
           </li>
         );
       })}
@@ -36,6 +36,6 @@ import { projects } from '../../data/projects';
   .tt{font:600 var(--text-xl) var(--font-display);letter-spacing:-.01em}
   .list a:hover .tt{color:var(--interactive-primary)}
   .sm{color:var(--text-secondary);max-width:58ch}
-  .mt{font-size:var(--text-sm);color:var(--text-secondary);white-space:nowrap;display:flex;gap:6px;align-items:center}
+  .mt{font-size:var(--text-sm);color:var(--text-secondary);white-space:nowrap;display:flex;gap:var(--space-3);align-items:center}
   @media(max-width:600px){.list li{grid-template-columns:minmax(0,1fr)}}
 </style>
