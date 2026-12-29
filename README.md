@@ -37,6 +37,5 @@ Every push to `main` deploys again automatically.
 
 ## Still to do
 
-- Replace the illustrative Erasure Proof terminal session with real CLI output (`src/data/projects.ts`, `terminal`).
 - Connect the Gradr box to the real Gradr API (`src/components/Checker.astro`, the `run()` function).
-- Move Erasure Proof from `building` to `shipped` after the January 2027 release.
+

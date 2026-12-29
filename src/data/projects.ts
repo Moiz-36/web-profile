@@ -24,8 +24,8 @@ export const projects: Project[] = [
   {
     slug: 'erasure-proof',
     name: 'Erasure Proof',
-    status: 'building',
-    when: 'November 2026 – present',
+    status: 'shipped',
+    when: 'November – December 2026',
     summary:
       "When a person asks a company to delete their data, it also has to leave the company's RAG system. Erasure Proof finds every trace, erases it and writes a tamper-evident deletion report that proves it.",
     problem:
@@ -40,7 +40,7 @@ export const projects: Project[] = [
       "On 2,000 synthetic documents and 50 erasure requests, a delete by customer ID left 89% of a person's appearances stored. Erasure Proof left 17% on its own and 1% after a human review, assuming a perfect reviewer.",
       'A keyword delete removed 31 of 33 records of other people with the same name. Erasure Proof touched none outside the answer cache, where a dropped entry only costs a cache miss.',
       '818 automated tests, including end-to-end runs against a Qdrant server.',
-      'Public release planned for January 2027.',
+      'Finished and open source on GitHub under the MIT licence.',
     ],
     stack: ['Python', 'Qdrant', 'sentence-transformers', 'Ollama', 'Typer', 'pytest', 'Docker'],
     github: 'https://github.com/Moiz-36/erasure-proof',
