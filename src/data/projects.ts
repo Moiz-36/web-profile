@@ -64,13 +64,14 @@ export const projects: Project[] = [
     ],
     results: [
       'Shipped as a Docker container on Google Cloud Run.',
-      'Covered by a pytest suite.',
+      'Hardened after four review passes: the link reader only fetches public addresses, every upload has a size limit, and a lost check tells the user instead of spinning forever.',
+      '51 automated tests, including browser tests of a full check.',
     ],
     stack: ['Python', 'Flask', 'ChromaDB', 'pytest', 'Docker', 'Google Cloud Run'],
     demo: 'https://gdpr-compliance-checker-618337916902.us-central1.run.app',
     video: '/videos/gradr.mp4',
     poster: '/videos/gradr.jpg',
-    videoCaption: "Recorded on the live app: checking Basecamp's privacy policy against 47 requirements, then opening the evidence for one finding (waiting cut).",
+    videoCaption: "Recorded on the live app: Gradr finds the privacy policy from Basecamp's homepage, checks it against 47 requirements and shows the evidence for one finding (waiting cut).",
     github: 'https://github.com/Moiz-36/compliance_scorer',
   },
   {
@@ -85,15 +86,19 @@ export const projects: Project[] = [
     built: [
       "An AI market-intelligence pipeline that tracks a startup's competitive landscape and delivers a written report with charts.",
       'A validator that checks every large language model claim against the actual data before it is trusted, and logs failures instead of dropping them.',
+      'Market data next to the signals: plan prices, funding rounds and stock charts for public companies.',
+      'A chat that answers questions about a company or a report from its collected data.',
+      'A read-only demo account with invented companies, so anyone can look around without signing up.',
     ],
     results: [
       'Found and fixed an access-control gap (Supabase Row Level Security) that made customer reports world-readable.',
+      '338 backend tests, plus frontend and browser tests, run on every push.',
     ],
     stack: ['Python', 'FastAPI', 'Supabase', 'Next.js', 'Google Cloud Run'],
     demo: 'https://founders-radar-mmoizmaredia-7856.vercel.app',
     video: '/videos/founders-radar.mp4',
     poster: '/videos/founders-radar.jpg',
-    videoCaption: 'Recorded on the live app: the public landing page. Reports sit behind a login.',
+    videoCaption: 'Recorded in the live demo with invented companies: the dashboard, plan prices and funding, a report with the raw change behind a signal, and the widget wall (loading cut).',
     github: 'https://github.com/Moiz-36/Founders-Radar',
   },
   {

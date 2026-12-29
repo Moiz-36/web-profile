@@ -101,11 +101,11 @@ const weights = [
   <h2>One check, start to finish</h2>
   <figure class="fig">
     <video src="/videos/gradr.mp4" poster="/videos/gradr.jpg" controls muted playsinline preload="metadata" aria-label="Gradr checking a privacy policy"></video>
-    <figcaption><b>Fig. 2</b>Recorded on the live app in December 2026: checking Basecamp's privacy policy from its link, then opening the evidence for Article 17, the right to erasure. Only the waiting is cut.</figcaption>
+    <figcaption><b>Fig. 2</b>Recorded on the live app in December 2026: Gradr gets only Basecamp's homepage, finds the privacy policy, checks it, and shows the evidence for Article 17, the right to erasure. Only the waiting is cut.</figcaption>
   </figure>
   <p>
-    On that run Gradr scored the policy 50%: 23 requirements satisfied, 23 missing and 1 partial. Data Retention
-    scored 100%, Security and Breach Response 20%. The Article 17 check was satisfied at 99.7%, and the evidence
+    On that run Gradr scored the policy 58%: 26 requirements satisfied, 20 missing and 1 partial. Data Retention
+    scored 100%, Security and Breach Response 40%. The Article 17 check was satisfied at 99.7%, and the evidence
     panel shows the passage about having personal information erased.
   </p>
   <p>
@@ -119,19 +119,22 @@ const weights = [
     <li><strong>Background jobs with progress.</strong> A full check takes a while, so it runs as a job and the page polls it: "Reviewing requirement 12 of 47".</li>
     <li><strong>No policy is kept after a check.</strong> Each uploaded policy is indexed in its own namespace, which is deleted when the check finishes.</li>
     <li><strong>Cheap to host on Cloud Run.</strong> One Docker container with both models baked in, scaled to zero when idle. The first check after an idle period takes up to a minute while the models load.</li>
+    <li><strong>A link reader that can't be turned inward.</strong> A tool that fetches any link can be pointed at a server's internal network. Gradr only opens public addresses, checks every redirect again, and limits the size and time of each download.</li>
+    <li><strong>Failures you can see.</strong> If the server restarts mid-check, the page says the check was interrupted. Before, the spinner ran forever.</li>
   </ul>
 
   <h2>What it can't do yet</h2>
   <ul>
     <li>It is automated screening, not legal advice. A qualified person should review the verdicts.</li>
-    <li>I don't yet know its precision and recall, because there is no labelled evaluation set. That is the most important gap.</li>
+    <li>Some verdicts are wrong, even with high confidence. On two policies labelled by hand it found 23 of 37 stated items, and reported 3 of 13 unstated items as present. Two policies are a small sample, but this is the most important gap.</li>
+    <li>It only reads English policies, because the models are trained on English text.</li>
     <li>Pages that build the policy with JavaScript, or block automated requests, need the paste or PDF route.</li>
     <li>The job queue lives in memory, so the service is capped at one instance. Fine for a demo, not for production.</li>
   </ul>
 
   <h2>What's next</h2>
   <ul>
-    <li>A labelled set of policies, to measure how often each verdict is right.</li>
+    <li>A larger labelled set of policies, then a comparison with a bigger model.</li>
     <li>More regulations, such as DORA and UK GDPR, using the swappable weights.</li>
     <li>Policies in other languages.</li>
   </ul>

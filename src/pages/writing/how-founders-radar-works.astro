@@ -97,9 +97,17 @@ import Pipeline from '../../components/writing/Pipeline.astro';
     produces no report. Owners decide who can see each report: private, invited by email, or public.
   </p>
 
+  <h3>Around the report</h3>
+  <p>
+    A company page also compares competitors' plan prices and funding rounds, with stock charts for the ones that are
+    publicly traded. Prices in different currencies are kept apart instead of converted, and a flat price is never
+    ranked against a price per user. A chat answers questions about a company or a report from the collected data, and
+    each person's chat history is private to them.
+  </p>
+
   <figure class="fig">
-    <video src="/videos/founders-radar.mp4" poster="/videos/founders-radar.jpg" controls muted playsinline preload="metadata" aria-label="Founder's Radar landing page"></video>
-    <figcaption><b>Fig. 2</b>The live product's public landing page, recorded in December 2026. The dashboard and reports sit behind a login, and the sample company on the landing page is illustrative.</figcaption>
+    <video src="/videos/founders-radar.mp4" poster="/videos/founders-radar.jpg" controls muted playsinline preload="metadata" aria-label="Founder's Radar demo: dashboard, company page, report and widgets"></video>
+    <figcaption><b>Fig. 2</b>The live demo, recorded in December 2026 with the loading cut: the dashboard, a company's plan prices and funding, one report with the raw change behind a signal, and the widget wall. The companies are invented. You can open the same demo with "Try the demo" on the <a href="https://founders-radar-mmoizmaredia-7856.vercel.app">live site</a>.</figcaption>
   </figure>
 
   <h2>What production taught me</h2>
@@ -108,6 +116,15 @@ import Pipeline from '../../components/writing/Pipeline.astro';
     <li><strong>A newline can take down production.</strong> Two secrets were saved with a trailing newline. Everything worked locally; the deployed service broke. It only showed up once the backend was public for the first time.</li>
     <li><strong>Separate what users wait for from what runs on a schedule.</strong> The backend is two Cloud Run services: a public one for discovery, chat and on-demand runs, and a private one triggered daily by Cloud Scheduler for each company's own report interval.</li>
   </ul>
+
+  <h2>A demo anyone can open</h2>
+  <p>
+    Everything useful sat behind a login, so nobody could judge the product without an account. "Try the demo" now signs
+    a visitor into one shared account filled with invented companies. The hard part is that strangers share it. Disabled
+    buttons are not enough, because anyone can call the API directly, so the database policies refuse every write the
+    demo account attempts. The backend sleeps when nobody uses it, so the first visit can take up to a minute. The page
+    says so and keeps retrying instead of showing an error.
+  </p>
 
   <h2>What's next</h2>
   <ul>
