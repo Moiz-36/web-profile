@@ -1,23 +1,27 @@
 ---
-// A project's screen recording. Nothing plays or downloads until the visitor presses play.
+// A project's screen recording. It plays by itself while it is on screen and has a pause button.
+// Visitors who ask their device for less motion get a still with a play button instead.
 // With `excerpt`, phones get readable terminal text instead of a video whose text is too small.
 import type { Project } from '../data/projects';
 
 interface Props {
   project: Project;
   excerpt?: boolean;
+  full?: boolean; // the browser's own controls (seek, full screen) instead of the small pause button
 }
-const { project: p, excerpt = false } = Astro.props;
+const { project: p, excerpt = false, full = false } = Astro.props;
 const text = excerpt ? p.excerpt : undefined;
 const [width, height] = p.videoSize ?? [1280, 720];
 ---
 <figure class:list={['rec', { 'has-text': text }]}>
-  <div class="screen">
-    <video src={p.video} poster={p.poster} width={width} height={height} controls muted playsinline preload="none" aria-label={`${p.name} screen recording`}></video>
-    <button class="play" type="button" aria-label={`Play the ${p.name} recording`} hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
-      <span>Play</span>
-    </button>
+  <div class="screen" data-name={p.name}>
+    <video src={p.video} poster={p.poster} width={width} height={height} controls muted loop playsinline preload="none" aria-label={`${p.name} screen recording`}></video>
+    {!full && (
+      <button class="toggle" type="button" hidden>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+      </button>
+    )}
   </div>
   {text && (
     <div class="term text">
@@ -37,18 +41,40 @@ const [width, height] = p.videoSize ?? [1280, 720];
 </figure>
 
 <script>
-  // Without JavaScript the browser's own controls stay. With it, the still gets one clear play button.
-  document.querySelectorAll<HTMLElement>('.rec').forEach((rec) => {
-    const video = rec.querySelector('video')!;
-    const play = rec.querySelector<HTMLButtonElement>('.play')!;
-    video.controls = false;
-    play.hidden = false;
-    play.addEventListener('click', () => {
-      play.hidden = true;
-      video.controls = true;
-      video.focus();
-      video.play().catch(() => {});
-    });
+  // Without JavaScript the browser's own controls stay.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('.screen').forEach((screen) => {
+    const video = screen.querySelector('video')!;
+    const toggle = screen.querySelector<HTMLButtonElement>('.toggle');
+    let visible = false;
+    let stopped = calm; // once a visitor pauses, scrolling back does not start it again
+
+    const sync = () => {
+      if (!toggle) return;
+      toggle.classList.toggle('paused', video.paused);
+      toggle.setAttribute('aria-label', `${video.paused ? 'Play' : 'Pause'} the ${screen.dataset.name} recording`);
+    };
+    const play = () => video.play().catch(sync);
+
+    if (toggle) {
+      video.controls = false;
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        stopped = !video.paused;
+        if (stopped) video.pause();
+        else play();
+      });
+    }
+    video.addEventListener('play', () => { stopped = false; sync(); });
+    video.addEventListener('pause', () => { if (visible) stopped = true; sync(); });
+    sync();
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (!visible) video.pause();
+      else if (!stopped) play();
+    }, { threshold: 0.35 }).observe(screen);
   });
 </script>
 
@@ -56,11 +82,13 @@ const [width, height] = p.videoSize ?? [1280, 720];
   .rec{margin:var(--space-4) 0 0}
   .screen{position:relative}
   video{display:block;width:100%;height:auto;border-radius:var(--radius-lg);border:1px solid var(--code-border);background:var(--code-bg)}
-  .play{position:absolute;left:var(--space-4);bottom:var(--space-4);display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-4) 0 var(--space-3);border:1px solid var(--gray-700);border-radius:var(--button-radius);background:var(--gray-950);color:var(--ink-dark);font:500 var(--text-base) var(--font-body);cursor:pointer;transition:background-color var(--duration-fast),border-color var(--duration-fast)}
-  .play[hidden]{display:none}
-  .play:hover{border-color:var(--cobalt-300)}
-  .play:active{background:var(--gray-800)}
-  .play svg{width:20px;height:20px;fill:currentColor}
+  .toggle{position:absolute;right:var(--space-3);bottom:var(--space-3);display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--gray-700);border-radius:var(--button-radius);background:var(--gray-950);color:var(--ink-dark);cursor:pointer;transition:background-color var(--duration-fast),border-color var(--duration-fast)}
+  .toggle[hidden]{display:none}
+  .toggle:hover{border-color:var(--cobalt-300)}
+  .toggle:active{background:var(--gray-800)}
+  .toggle svg{width:20px;height:20px;fill:currentColor}
+  .i-play,.toggle.paused .i-pause{display:none}
+  .toggle.paused .i-play{display:block}
   .text,.short{display:none}
   .text p{margin:0;overflow-wrap:anywhere}
   .text p + p{margin-top:var(--space-2)}

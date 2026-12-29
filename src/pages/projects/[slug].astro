@@ -26,7 +26,7 @@ const next = projects[(i + 1) % projects.length];
       {postFor(p.slug) && <a class="btn" href={`/writing/${postFor(p.slug)!.slug}`}>How it works</a>}
     </div>
 
-    {p.video && <Recording project={p} />}
+    {p.video && <Recording project={p} full />}
 
     <section>
       <h2>The problem</h2>
