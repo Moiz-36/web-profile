@@ -3,6 +3,14 @@
 
 export type Status = 'building' | 'demo' | 'shipped';
 
+// `hit` marks personal data that is still there, `ok` marks where it was removed
+export interface ExcerptLine {
+  text: string;
+  mark?: string;
+  kind?: 'hit' | 'ok';
+  after?: string;
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -16,7 +24,9 @@ export interface Project {
   demo?: string;
   github: string;
   video?: string; // screen recording in public/videos
-  poster?: string; // still frame shown before the video plays
+  poster?: string; // still frame shown before the video plays, also the link preview image
+  videoSize?: [number, number]; // width and height, so the page does not jump while loading
+  excerpt?: { title: string; command: string; lines: ExcerptLine[] }[]; // terminal text shown on phones instead of the video
   videoCaption?: string;
 }
 
@@ -46,6 +56,25 @@ export const projects: Project[] = [
     github: 'https://github.com/Moiz-36/erasure-proof',
     video: '/videos/erasure-proof.mp4',
     poster: '/videos/erasure-proof.jpg',
+    videoSize: [856, 508],
+    excerpt: [
+      {
+        title: 'Before',
+        command: 'erasure-proof ask "Whose parcel arrived broken?" --no-answer --k 4',
+        lines: [
+          { text: '', mark: 'Fred Hernandez, fred.hernandez@example.net', kind: 'hit', after: ': my parcel arrived broken.' },
+          { text: 'Broken parcel, refund 40 EUR to ', mark: 'DE67/3562/0000/0012/3456/78', kind: 'hit', after: '.' },
+        ],
+      },
+      {
+        title: 'After erasing Fred',
+        command: 'erasure-proof ask "Whose parcel arrived broken?" --no-answer --k 4',
+        lines: [
+          { text: 'Broken parcel: call ', mark: '[PHONE]', kind: 'ok', after: '.' },
+          { text: 'Broken parcel, refund 40 EUR to ', mark: '[IBAN]', kind: 'ok', after: '.' },
+        ],
+      },
+    ],
     videoCaption: 'Command-line output for an invented company, with only the waiting cut: ask about Fred, erase him, ask again, then check the deletion report.',
   },
   {
@@ -54,7 +83,7 @@ export const projects: Project[] = [
     status: 'shipped',
     when: 'July 2026',
     summary:
-      "Scores a website's privacy policy against 47 GDPR requirements and shows the exact passage behind each verdict. The box at the top of this site is a small preview of it.",
+      "Scores a website's privacy policy against 47 GDPR requirements and shows the exact passage behind each verdict. There is a small preview of it further down the home page.",
     problem:
       'Privacy policies are long, and checking one by hand against every GDPR requirement takes hours. Most small companies never do it.',
     built: [
@@ -71,6 +100,7 @@ export const projects: Project[] = [
     demo: 'https://gdpr-compliance-checker-618337916902.us-central1.run.app',
     video: '/videos/gradr.mp4',
     poster: '/videos/gradr.jpg',
+    videoSize: [1280, 720],
     videoCaption: "Recorded on the live app: Gradr finds the privacy policy from Basecamp's homepage, checks it against 47 requirements and shows the evidence for one finding (waiting cut).",
     github: 'https://github.com/Moiz-36/compliance_scorer',
   },
@@ -98,6 +128,7 @@ export const projects: Project[] = [
     demo: 'https://founders-radar-mmoizmaredia-7856.vercel.app',
     video: '/videos/founders-radar.mp4',
     poster: '/videos/founders-radar.jpg',
+    videoSize: [1280, 720],
     videoCaption: 'Recorded in the live demo with invented companies: the dashboard, plan prices and funding, a report with the raw change behind a signal, and the widget wall (loading cut).',
     github: 'https://github.com/Moiz-36/Founders-Radar',
   },
@@ -121,6 +152,7 @@ export const projects: Project[] = [
     github: 'https://github.com/Moiz-36/WanderSafe',
     video: '/videos/wandersafe.mp4',
     poster: '/videos/wandersafe.jpg',
+    videoSize: [1280, 642],
     videoCaption: 'Recorded on the live app: the public landing page. Free hosting, so the first visit can take up to a minute to wake up.',
   },
 ];
@@ -139,4 +171,6 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/moiz-mansoor-489b232b7',
   behance: 'https://www.behance.net/moizmansoor7',
   cv: '/Moiz_Mansoor_CV.pdf',
+  // Short bio at the top of the home page
+  bio: 'I study Computer Science at SRH University Berlin and build AI tools that check their own work, mostly in Python. Before moving to Berlin I led a small media team in Karachi with two friends. Outside of code I do photography and video.',
 };

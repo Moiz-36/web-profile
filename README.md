@@ -14,16 +14,30 @@ npm run dev        # opens http://localhost:4321
 | What | File |
 | --- | --- |
 | Projects (text, stack, links, status) | `src/data/projects.ts` |
-| Email, GitHub, LinkedIn, Behance, CV path | `site` in `src/data/projects.ts` |
+| Bio, email, GitHub, LinkedIn, Behance, CV path | `site` in `src/data/projects.ts` |
 | Home page sections and "Also" text | `src/pages/index.astro` |
 | Project page layout | `src/pages/projects/[slug].astro` |
 | Gradr preview box | `src/components/Checker.astro` |
-| Colours, fonts, shortcuts, easter egg | `src/layouts/Base.astro` |
+| Video player and the terminal text phones see | `src/components/Recording.astro`, `excerpt` in `src/data/projects.ts` |
+| Colours, fonts, spacing | `src/styles/tokens.css` |
+| Shortcuts, theme switch, link previews | `src/layouts/Base.astro` |
+| Penalty game | `src/components/Penalty.astro` |
 | CV | replace `public/Moiz_Mansoor_CV.pdf` (keep the name) |
 | Your domain | `site` in `astro.config.mjs` |
 
 Adding a project: add one object to `projects` in `src/data/projects.ts`.
 The home page card and its page at `/projects/<slug>` are created automatically.
+
+## Check it before it goes live
+
+```bash
+npm run build
+npm test           # needs Google Chrome
+```
+
+The test opens every page at phone and desktop size, in light and dark mode. It checks side margins, sideways
+scrolling, contrast and other accessibility rules, internal links, and that no page loads anything from another
+server. GitHub runs it on every push (`.github/workflows/check.yml`).
 
 ## Deploy on Vercel
 

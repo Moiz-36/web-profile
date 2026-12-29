@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { projects } from '../data/projects';
+---
+<Base title="Page not found – Moiz Mansoor" description="This page does not exist. Find my projects and writing instead.">
+  <main class="wrap nf">
+    <h1>This page doesn't exist</h1>
+    <p>The address may be mistyped, or the page has moved. These all work:</p>
+    <div class="btns">
+      <a class="btn pri" href="/">Home page</a>
+      <a class="btn" href="/writing">Writing</a>
+    </div>
+    <h2>Projects</h2>
+    <ul>
+      {projects.map((p) => <li><a href={`/projects/${p.slug}`}>{p.name}</a></li>)}
+    </ul>
+  </main>
+</Base>
+
+<style>
+  .nf{padding-top:clamp(var(--space-16),9vw,104px);padding-bottom:var(--space-16)}
+  h1{font-size:var(--display-lg);font-weight:700;max-width:12ch}
+  p{color:var(--text-secondary);margin:var(--space-4) 0 0}
+  h2{margin-top:var(--space-12);margin-bottom:var(--space-2)}
+  ul{list-style:none;margin:0;padding:0}
+  li a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+</style>

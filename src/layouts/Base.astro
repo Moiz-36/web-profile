@@ -1,13 +1,23 @@
 ---
 import { site } from '../data/projects';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/inter-tight';
+import '@fontsource-variable/jetbrains-mono';
+import interFile from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import interTightFile from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
 import '../styles/tokens.css';
 import Penalty from '../components/Penalty.astro';
 
 interface Props {
   title: string;
   description: string;
+  image?: { src: string; width: number; height: number; alt: string }; // link preview; defaults to the general one
 }
-const { title, description } = Astro.props;
+const {
+  title,
+  description,
+  image = { src: '/og.png', width: 1200, height: 630, alt: 'Moiz Mansoor: I build LLM tools that fit into the systems companies already run.' },
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -26,18 +36,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={new URL('/og.png', Astro.site)} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Moiz Mansoor: I build LLM tools that fit into the systems companies already run." />
+  <meta property="og:image" content={new URL(image.src, Astro.site)} />
+  <meta property="og:image:width" content={image.width} />
+  <meta property="og:image:height" content={image.height} />
+  <meta property="og:image:alt" content={image.alt} />
   <meta property="og:site_name" content="Moiz Mansoor" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={new URL('/og.png', Astro.site)} />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <meta name="twitter:image" content={new URL(image.src, Astro.site)} />
+  <link rel="preload" href={interFile} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={interTightFile} as="font" type="font/woff2" crossorigin />
 </head>
 <body>
   <button class="theme" type="button" id="theme" aria-label="Switch to light mode" title="Switch theme">
@@ -47,9 +56,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <slot />
 
   <div class="toast" id="toast" role="status"></div>
-  <div class="keys" id="keys" role="dialog" aria-label="Keyboard shortcuts">
+  <dialog class="keys" id="keys" aria-labelledby="keys-title">
     <div>
-      <h3>Shortcuts</h3>
+      <div class="keys-head">
+        <h2 id="keys-title">Shortcuts</h2>
+        <button class="keys-x" type="button" id="keys-close" aria-label="Close">×</button>
+      </div>
       <p><span>Copy email</span><kbd>e</kbd></p>
       <p><span>Try Gradr</span><kbd>t</kbd></p>
       <p><span>Projects</span><kbd>p</kbd></p>
@@ -57,7 +69,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <p><span>Light or dark mode</span><kbd>l</kbd></p>
       <p><span>Close</span><kbd>esc</kbd></p>
     </div>
-  </div>
+  </dialog>
   <Penalty />
 
   <script define:vars={{ EMAIL: site.email }}>
@@ -81,13 +93,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     syncTheme();
 
     const keys = document.getElementById('keys');
-    keys.addEventListener('click', (e) => { if (e.target === keys) keys.classList.remove('on'); });
+    keys.addEventListener('click', (e) => { if (e.target === keys) keys.close(); });
+    document.getElementById('keys-close').addEventListener('click', () => keys.close());
+    document.querySelectorAll('[data-open-keys]').forEach((b) => b.addEventListener('click', () => keys.showModal()));
     const go = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView(); else location.href = '/#' + id; };
     document.addEventListener('keydown', (e) => {
       if (e.target.closest('textarea,input') || e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
-      if (k === '?') keys.classList.toggle('on');
-      else if (k === 'escape') keys.classList.remove('on');
+      if (keys.open) { if (k === '?') keys.close(); return; }
+      if (k === '?') keys.showModal();
       else if (k === 'e') copy();
       else if (k === 't') { go('try'); document.getElementById('policy')?.focus({ preventScroll: true }); }
       else if (k === 'p') go('projects');
@@ -109,10 +123,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   h2{font-size:var(--display-sm);font-weight:600;color:var(--text-primary);margin-bottom:var(--space-5)}
   :focus-visible{outline:2px solid var(--border-focus);outline-offset:3px;border-radius:var(--radius-sm)}
   .btns{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-6)}
-  .btn{display:inline-flex;align-items:center;white-space:nowrap;min-height:44px;padding:0 var(--space-4);border:1px solid var(--button-border);border-radius:var(--button-radius);background:var(--button-bg);text-decoration:none;font-weight:500;font-size:var(--text-base);cursor:pointer;color:var(--button-text);font-family:inherit}
+  .btn{display:inline-flex;align-items:center;white-space:nowrap;min-height:44px;padding:0 var(--space-4);border:1px solid var(--button-border);border-radius:var(--button-radius);background:var(--button-bg);text-decoration:none;font-weight:500;font-size:var(--text-base);cursor:pointer;color:var(--button-text);font-family:inherit;transition:background-color var(--duration-fast),border-color var(--duration-fast),color var(--duration-fast)}
   .btn.pri{background:var(--button-primary-bg);color:var(--button-primary-text);border-color:var(--button-primary-bg)}
   .btn.pri:hover{background:var(--button-primary-bg-hover);border-color:var(--button-primary-bg-hover);color:var(--button-primary-text-hover)}
   .btn:hover{border-color:var(--border-focus)}
+  .btn:active,.theme:active{background:var(--button-bg-pressed)}
+  .btn.pri:active{background:var(--button-primary-bg-pressed);border-color:var(--button-primary-bg-pressed)}
   .hint{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-5);font-size:var(--text-xs);color:var(--text-secondary);margin-top:var(--space-3)}
   code,pre,kbd,samp,.tnum{font-variant-numeric:slashed-zero}
   td.n,.tnum{font-variant-numeric:tabular-nums slashed-zero}
@@ -121,13 +137,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   .st.building{color:var(--status-partial)}.st.shipped{color:var(--status-pass)}.st.demo{color:var(--interactive-primary)}
   .stack{font-size:var(--text-sm);color:var(--text-secondary);margin-top:var(--space-2)}
   .links{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5);margin-top:var(--space-3);font-size:var(--text-base);font-weight:500}
+  @media(max-width:600px){.links{row-gap:0}.links a:not(.btn){display:inline-flex;align-items:center;min-height:44px}.links:has(.btn){row-gap:var(--space-3)}}
+  /* Shortcuts need a keyboard, so touch screens don't get the hint */
+  @media(hover:none) and (pointer:coarse){.keys-hint{display:none}}
   .note{font-size:var(--text-xs);color:var(--text-secondary);margin:var(--space-3) 2px 0}
-  .vid{margin:var(--space-4) 0 0}
-  .vid video{display:block;width:100%;height:auto;border-radius:var(--radius-lg);border:1px solid var(--code-border);background:var(--code-bg)}
   .term{margin-top:var(--space-4);border-radius:var(--radius-lg);background:var(--code-bg);color:var(--code-text);font:var(--text-xs)/1.7 var(--font-mono);padding:var(--space-4) var(--space-4);overflow-x:auto;border:1px solid var(--code-border)}
-  .term .d{color:var(--code-dim)}.term .g{color:var(--code-ok)}.term .y{color:var(--code-warn)}
+  .term .d{color:var(--code-dim)}.term .g{color:var(--code-ok)}.term .y{color:var(--code-warn)}.term .r{color:var(--code-bad)}
   .term pre{margin:0;white-space:pre}
-  .theme{position:absolute;top:var(--space-4);right:var(--space-4);z-index:7;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--button-border);border-radius:var(--radius-md);background:var(--button-bg);color:var(--text-primary);cursor:pointer}
+  .theme{position:absolute;top:var(--space-4);right:var(--space-4);z-index:7;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--button-border);border-radius:var(--radius-md);background:var(--button-bg);color:var(--text-primary);cursor:pointer;transition:background-color var(--duration-fast),border-color var(--duration-fast)}
   .theme:hover{border-color:var(--border-focus)}
   .theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .theme .moon{fill:currentColor;stroke:none}
@@ -138,10 +155,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .theme .sun{display:block}:root:not([data-theme=light]) .theme .moon{display:none}}
   .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--text-primary);color:var(--surface-page);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);font-size:var(--text-sm);transition:.25s;pointer-events:none;z-index:9}
   .toast.on{opacity:1;transform:translate(-50%,0)}
-  .keys{position:fixed;inset:0;background:color-mix(in srgb,var(--surface-page) 70%,transparent);backdrop-filter:blur(4px);display:none;place-items:center;z-index:8;padding:var(--space-5)}
-  .keys.on{display:grid}
+  .keys{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:color-mix(in srgb,var(--surface-page) 70%,transparent);backdrop-filter:blur(4px);color:var(--text-primary);padding:var(--space-5)}
+  .keys[open]{display:grid;place-items:center}
+  .keys::backdrop{background:none}
+  :root:has(dialog[open]){overflow:hidden}
   .keys>div{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:var(--space-6) var(--space-6);width:min(360px,100%)}
-  .keys h3{font-size:var(--text-lg);margin-bottom:var(--space-2)}
+  .keys-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-2)}
+  .keys h2{font-size:var(--text-lg);margin:0}
+  .keys-x{width:44px;height:44px;border:1px solid var(--button-border);border-radius:var(--radius-md);background:var(--button-bg);color:inherit;font-size:24px;line-height:1;cursor:pointer}
+  .keys-x:hover{border-color:var(--border-focus)}
+  .keys-x:active{background:var(--button-bg-pressed)}
+  .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .linkbtn:hover{color:var(--interactive-primary)}
+  .back{display:inline-flex;align-items:center;min-height:44px;font-size:var(--text-sm);color:var(--text-secondary);text-decoration:none}
   .keys p{display:flex;justify-content:space-between;gap:var(--space-3);margin:var(--space-2) 0;font-size:var(--text-base)}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>

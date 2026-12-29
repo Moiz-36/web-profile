@@ -1,0 +1,73 @@
+---
+// A project's screen recording. Nothing plays or downloads until the visitor presses play.
+// With `excerpt`, phones get readable terminal text instead of a video whose text is too small.
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+  excerpt?: boolean;
+}
+const { project: p, excerpt = false } = Astro.props;
+const text = excerpt ? p.excerpt : undefined;
+const [width, height] = p.videoSize ?? [1280, 720];
+---
+<figure class:list={['rec', { 'has-text': text }]}>
+  <div class="screen">
+    <video src={p.video} poster={p.poster} width={width} height={height} controls muted playsinline preload="none" aria-label={`${p.name} screen recording`}></video>
+    <button class="play" type="button" aria-label={`Play the ${p.name} recording`} hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+      <span>Play</span>
+    </button>
+  </div>
+  {text && (
+    <div class="term text">
+      {text.map((part) => (
+        <div class="part">
+          <p class="d"># {part.title}</p>
+          <p>$ {part.command}</p>
+          {part.lines.map((l) => (
+            <p>{l.text}<span class={l.kind === 'hit' ? 'r' : 'g'}>{l.mark}</span>{l.after}</p>
+          ))}
+        </div>
+      ))}
+    </div>
+  )}
+  {p.videoCaption && <figcaption class:list={['note', { full: text }]}>{p.videoCaption}</figcaption>}
+  {text && <figcaption class="note short">Part of the output for an invented company. <a href={`/projects/${p.slug}`}>Watch the full recording</a></figcaption>}
+</figure>
+
+<script>
+  // Without JavaScript the browser's own controls stay. With it, the still gets one clear play button.
+  document.querySelectorAll<HTMLElement>('.rec').forEach((rec) => {
+    const video = rec.querySelector('video')!;
+    const play = rec.querySelector<HTMLButtonElement>('.play')!;
+    video.controls = false;
+    play.hidden = false;
+    play.addEventListener('click', () => {
+      play.hidden = true;
+      video.controls = true;
+      video.focus();
+      video.play().catch(() => {});
+    });
+  });
+</script>
+
+<style>
+  .rec{margin:var(--space-4) 0 0}
+  .screen{position:relative}
+  video{display:block;width:100%;height:auto;border-radius:var(--radius-lg);border:1px solid var(--code-border);background:var(--code-bg)}
+  .play{position:absolute;left:var(--space-4);bottom:var(--space-4);display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-4) 0 var(--space-3);border:1px solid var(--gray-700);border-radius:var(--button-radius);background:var(--gray-950);color:var(--ink-dark);font:500 var(--text-base) var(--font-body);cursor:pointer;transition:background-color var(--duration-fast),border-color var(--duration-fast)}
+  .play[hidden]{display:none}
+  .play:hover{border-color:var(--cobalt-300)}
+  .play:active{background:var(--gray-800)}
+  .play svg{width:20px;height:20px;fill:currentColor}
+  .text,.short{display:none}
+  .text p{margin:0;overflow-wrap:anywhere}
+  .text p + p{margin-top:var(--space-2)}
+  .part + .part{margin-top:var(--space-5)}
+  @media(max-width:600px){
+    .has-text .screen,.has-text .full{display:none}
+    .has-text .text,.has-text .short{display:block}
+    .text{margin-top:0}
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Recording from '../../components/Recording.astro';
 import { projects, site } from '../../data/projects';
 import { postFor } from '../../data/posts';
 
@@ -10,12 +11,12 @@ const { p } = Astro.props;
 const i = projects.findIndex((x) => x.slug === p.slug);
 const next = projects[(i + 1) % projects.length];
 ---
-<Base title={`${p.name} – Moiz Mansoor`} description={p.summary}>
+<Base title={`${p.name} – Moiz Mansoor`} description={p.summary} image={p.poster && p.videoSize ? { src: p.poster, width: p.videoSize[0], height: p.videoSize[1], alt: `${p.name} screen recording` } : undefined}>
   <main class="wrap">
     <a class="back" href="/#projects">← All projects</a>
     <div class="ph">
       <h1>{p.name}</h1>
-      <span class={`st ${p.status}`}>{p.status}</span>
+      {p.status !== 'shipped' && <span class={`st ${p.status}`}>{p.status}</span>}
     </div>
     <p class="when">{p.when}</p>
     <p class="lead">{p.summary}</p>
@@ -25,12 +26,7 @@ const next = projects[(i + 1) % projects.length];
       {postFor(p.slug) && <a class="btn" href={`/writing/${postFor(p.slug)!.slug}`}>How it works</a>}
     </div>
 
-    {p.video && (
-      <figure class="vid">
-        <video src={p.video} poster={p.poster} controls muted loop playsinline preload="metadata" aria-label={`${p.name} screen recording`}></video>
-        {p.videoCaption && <figcaption class="note">{p.videoCaption}</figcaption>}
-      </figure>
-    )}
+    {p.video && <Recording project={p} />}
 
     <section>
       <h2>The problem</h2>
@@ -51,19 +47,18 @@ const next = projects[(i + 1) % projects.length];
 
     <nav class="nextp">
       <span>Next project</span>
-      <a href={`/projects/${next.slug}`}>{next.name} →</a>
+      <a href={`/projects/${next.slug}`}>{next.name}</a>
     </nav>
     <p class="hint">Questions about this project? <button class="linkbtn" type="button" data-copy-email>Copy my email</button> ({site.email})</p>
   </main>
 </Base>
 
 <style>
-  main{padding-top:var(--space-12);padding-bottom:var(--space-16)}
-  .back{font-size:var(--text-sm);color:var(--text-secondary);text-decoration:none}
-  .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-4);margin-top:var(--space-8)}
+  main{padding-top:var(--space-10);padding-bottom:var(--space-16)}
+  .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-4);margin-top:var(--space-5)}
   h1{font-size:var(--display-lg);font-weight:700}
   .when{color:var(--text-secondary);margin:var(--space-2) 0 0;font-size:var(--text-base)}
-  .lead{font-size:clamp(18px,2.4vw,21px);line-height:1.5;margin:var(--space-5) 0 0;max-width:60ch}
+  .lead{font-size:var(--text-lead);line-height:1.5;margin:var(--space-5) 0 0;max-width:60ch}
   .links .btn{font-size:var(--text-base)}
   section{padding-top:var(--space-10)}
   section p,section ul{margin:0;max-width:62ch}
@@ -72,5 +67,4 @@ const next = projects[(i + 1) % projects.length];
   .nextp{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-14);padding-top:var(--space-5);border-top:1px solid var(--border-subtle)}
   .nextp span{color:var(--text-secondary);font-size:var(--text-sm)}
   .nextp a{font-weight:600;font-family:var(--font-display);font-size:var(--text-lg)}
-  .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 </style>

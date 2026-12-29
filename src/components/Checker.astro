@@ -2,17 +2,18 @@
 // Browser-only preview of Gradr. Simple keyword rules, no server needed.
 // To connect the hosted Gradr later, replace run() with a fetch() to its API.
 ---
-<section class="tool" id="try" aria-labelledby="tryh">
+<section class="wrap" id="try" aria-labelledby="tryh">
+  <h2 id="tryh">Try Gradr</h2>
   <div class="box">
     <div class="in">
-      <h3 id="tryh">Try Gradr</h3>
       <p class="sub">Paste a few lines from a privacy policy. Each GDPR requirement is checked as you type.</p>
       <label for="policy" class="sr">Privacy policy text</label>
       <textarea id="policy" spellcheck="false"></textarea>
       <div class="pre" id="presets"></div>
     </div>
-    <div class="out" aria-live="polite">
-      <div class="score"><strong id="sc">0/6</strong><span>requirements covered</span></div>
+    <div class="out">
+      <p class="sr" role="status" id="say"></p>
+      <div class="score"><strong id="sc">0/6</strong><span id="scl">requirements covered</span></div>
       <ul class="rows" id="rows"></ul>
     </div>
   </div>
@@ -48,17 +49,28 @@
   const ta = document.getElementById('policy') as HTMLTextAreaElement;
   const rows = document.getElementById('rows')!;
   const sc = document.getElementById('sc')!;
+  const scl = document.getElementById('scl')!;
+  const say = document.getElementById('say')!;
   const presets = document.getElementById('presets')!;
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
   const run = () => {
     const t = ta.value;
+    const empty = !t.trim();
     let ok = 0;
     rows.innerHTML = REQ.map((r) => {
-      const v = r.pass.test(t) ? 'PASS' : r.part.test(t) ? 'PARTIAL' : 'MISSING';
+      const v = empty ? 'WAITING' : r.pass.test(t) ? 'PASS' : r.part.test(t) ? 'PARTIAL' : 'MISSING';
       if (v === 'PASS') ok++;
       return `<li><span class="v ${v}">${v}</span><div><b>${esc(r.n)}</b><em>${esc(r.why)}</em></div></li>`;
     }).join('');
-    sc.textContent = ok + '/' + REQ.length;
+    sc.textContent = empty ? '–' : ok + '/' + REQ.length;
+    scl.textContent = empty ? 'Paste a policy to start' : 'requirements covered';
+    presets.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(EX[i][1] === t)));
+  };
+  // Screen readers hear the score once typing pauses, not the whole list on every key
+  let sayTimer = 0;
+  const announce = () => {
+    clearTimeout(sayTimer);
+    sayTimer = window.setTimeout(() => { say.textContent = sc.textContent === '–' ? scl.textContent : `${sc.textContent!.replace('/', ' of ')} requirements covered`; }, 900);
   };
   presets.innerHTML = EX.map((e, i) => `<button type="button" data-i="${i}">${esc(e[0])}</button>`).join('');
   presets.addEventListener('click', (e) => {
@@ -66,24 +78,25 @@
     if (!b) return;
     ta.value = EX[Number(b.dataset.i)][1];
     run();
+    announce();
   });
-  ta.addEventListener('input', run);
-  ta.value = EX[0][1];
+  ta.addEventListener('input', () => { run(); announce(); });
+  ta.value = EX[2][1];
   run();
 </script>
 
 <style>
-  .tool{max-width:1000px;margin:0 auto;padding:var(--space-14) max(var(--space-5),4vw) 0}
   .box{border:1px solid var(--card-border);border-radius:var(--card-radius);background:var(--card-bg);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden}
   .in,.out{padding:var(--space-6)}
   .out{border-left:1px solid var(--border-subtle);background:color-mix(in srgb,var(--surface-raised) 85%,var(--surface-page))}
-  .box h3{font-size:var(--text-xl);font-weight:600}
-  .sub{color:var(--text-secondary);font-size:var(--text-sm);margin:var(--space-2) 0 var(--space-4)}
+  .sub{color:var(--text-secondary);font-size:var(--text-sm);margin:0 0 var(--space-4)}
   .sr{position:absolute;left:-9999px}
   textarea{width:100%;min-height:170px;resize:vertical;font:var(--text-base)/1.55 var(--font-mono);color:var(--input-text);background:var(--input-bg);border:1px solid var(--input-border);border-radius:var(--radius-md);padding:var(--space-3)}
   .pre{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
-  .pre :global(button){min-height:36px;font:inherit;font-size:var(--text-xs);padding:0 var(--space-3);border-radius:var(--pill-radius);border:1px solid var(--button-border);background:transparent;color:var(--text-primary);cursor:pointer}
+  .pre :global(button){min-height:44px;transition:background-color var(--duration-fast),border-color var(--duration-fast);font:inherit;font-size:var(--text-xs);padding:0 var(--space-3);border-radius:var(--pill-radius);border:1px solid var(--button-border);background:transparent;color:var(--text-primary);cursor:pointer}
   .pre :global(button:hover){border-color:var(--border-focus)}
+  .pre :global(button:active){background:var(--button-bg-pressed)}
+  .pre :global(button[aria-pressed=true]){background:var(--button-primary-bg);color:var(--button-primary-text);border-color:var(--button-primary-bg)}
   .score{display:flex;align-items:baseline;gap:var(--space-3);margin-bottom:var(--space-3)}
   .score strong{font:700 clamp(40px,6vw,56px)/1 var(--font-display);font-variant-numeric:tabular-nums slashed-zero;letter-spacing:-.03em}
   .score span{color:var(--text-secondary);font-size:var(--text-sm)}
@@ -93,6 +106,7 @@
   .rows :global(.v.PASS){color:var(--status-pass);background:color-mix(in srgb,var(--status-pass) var(--badge-tint),transparent)}
   .rows :global(.v.PARTIAL){color:var(--status-partial);background:color-mix(in srgb,var(--status-partial) var(--badge-tint),transparent)}
   .rows :global(.v.MISSING){color:var(--status-missing);background:color-mix(in srgb,var(--status-missing) var(--badge-tint),transparent)}
+  .rows :global(.v.WAITING){color:var(--text-secondary);background:color-mix(in srgb,var(--text-secondary) 8%,transparent)}
   .rows :global(b){font-weight:600;display:block}
   .rows :global(em){font-style:normal;color:var(--text-secondary)}
   @media(max-width:720px){.box{grid-template-columns:minmax(0,1fr)}.out{border-left:0;border-top:1px solid var(--border-subtle)}}

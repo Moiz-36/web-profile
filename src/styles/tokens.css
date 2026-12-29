@@ -31,11 +31,11 @@
   /* Accent and status colours */
   --cobalt-600: #2447e6;
   --cobalt-300: #7d95ff;
-  --green-700: #11803f;
+  --green-700: #0e7036;
   --green-400: #4cc27a;
-  --amber-800: #9a5c00;
+  --amber-800: #8a5200;
   --amber-400: #f0b04a;
-  --red-700: #c4261b;
+  --red-700: #b32218;
   --red-400: #ff6b5e;
 
   /* Spacing, 4px steps */
@@ -52,13 +52,15 @@
   --space-16: 64px;
 
   /* Type */
-  --font-display: "Inter Tight", Inter, sans-serif;
-  --font-body: Inter, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Inter Tight Variable", "Inter Variable", sans-serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --text-xs: 13px;
   --text-sm: 14px;
   --text-base: 16px;
+  --text-prose: 17px;
   --text-lg: 18px;
+  --text-lead: clamp(18px, 2.4vw, 21px);
   --text-xl: 22px;
   --display-sm: clamp(19px, 2.6vw, 23px);
   --display-md: clamp(24px, 3.4vw, 32px);
@@ -109,6 +111,8 @@
   --button-primary-text: var(--surface-page);
   --button-primary-bg-hover: var(--interactive-primary);
   --button-primary-text-hover: var(--text-on-accent);
+  --button-bg-pressed: color-mix(in srgb, var(--surface-raised) 86%, var(--text-primary));
+  --button-primary-bg-pressed: color-mix(in srgb, var(--interactive-primary) 82%, var(--text-primary));
 
   --input-bg: var(--surface-page);
   --input-text: var(--text-primary);
@@ -128,6 +132,7 @@
   --code-dim: var(--text-code-dim);
   --code-ok: var(--green-400);
   --code-warn: var(--amber-400);
+  --code-bad: var(--red-400);
 }
 
 /* Manual theme choice from the switch; without it the visitor's system setting decides */

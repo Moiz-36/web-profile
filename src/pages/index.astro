@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Checker from '../components/Checker.astro';
+import Recording from '../components/Recording.astro';
 import { projects, more, site } from '../data/projects';
 import { posts, postFor } from '../data/posts';
 ---
@@ -8,20 +9,19 @@ import { posts, postFor } from '../data/posts';
   title="Moiz Mansoor"
   description="Computer Science student in Berlin who builds LLM tools that fit into the systems companies already run."
 >
+  <main>
   <header class="wrap">
     <h1 class="name">Moiz Mansoor</h1>
     <p class="tag">I build <b>LLM tools that fit into the systems companies already run</b>.</p>
-    <p class="avail">Computer Science student at SRH University Berlin. Available 20 hours a week as a working student now, and full-time for my internship from March 2027.</p>
+    <p class="bio">{site.bio}</p>
     <div class="btns">
       <button class="btn pri" type="button" data-copy-email>Copy email</button>
       <a class="btn" href={site.github}>GitHub</a>
       <a class="btn" href={site.linkedin}>LinkedIn</a>
       <a class="btn" href={site.cv}>CV (PDF)</a>
     </div>
-    <p class="hint"><span>{site.email}</span><span>Press <kbd>?</kbd> for keyboard shortcuts</span></p>
+    <p class="hint"><span>{site.email}</span><button class="linkbtn keys-hint" type="button" data-open-keys>Keyboard shortcuts</button></p>
   </header>
-
-  <Checker />
 
   <section class="wrap" id="projects" aria-labelledby="ph2">
     <h2 id="ph2">Projects</h2>
@@ -30,7 +30,7 @@ import { posts, postFor } from '../data/posts';
         <li>
           <div class="ph">
             <h3><a href={`/projects/${p.slug}`}>{p.name}</a></h3>
-            <span class={`st ${p.status}`}>{p.status}</span>
+            {p.status !== 'shipped' && <span class={`st ${p.status}`}>{p.status}</span>}
           </div>
           <p>{p.summary}</p>
           <div class="stack">{p.stack.join(', ')}</div>
@@ -41,10 +41,7 @@ import { posts, postFor } from '../data/posts';
             <a href={p.github}>GitHub</a>
           </div>
           {p.video && (
-            <figure class="vid">
-              <video src={p.video} poster={p.poster} autoplay muted loop playsinline preload="metadata" aria-label={`${p.name} screen recording`}></video>
-              {p.videoCaption && <figcaption class="note">{p.videoCaption}</figcaption>}
-            </figure>
+            <Recording project={p} excerpt />
           )}
         </li>
       ))}
@@ -58,6 +55,8 @@ import { posts, postFor } from '../data/posts';
       ))}
     </p>
   </section>
+
+  <Checker />
 
   <section class="wrap" id="writing" aria-labelledby="wh2">
     <h2 id="wh2">Writing</h2>
@@ -80,9 +79,11 @@ import { posts, postFor } from '../data/posts';
     </ul>
   </section>
 
+  </main>
+
   <footer class="wrap" id="contact">
     <h2>Contact</h2>
-    <p class="cta">Open to working student and internship roles in Berlin from March 2027.</p>
+    <p class="cta">Want to talk about any of these projects? Send me an email.</p>
     <div class="btns">
       <button class="btn pri" type="button" data-copy-email>Copy email</button>
       <a class="btn" href={site.linkedin}>LinkedIn</a>
@@ -99,7 +100,7 @@ import { posts, postFor } from '../data/posts';
   .name{font-size:var(--display-lg);font-weight:700}
   .tag{font-size:var(--display-sm);font-family:var(--font-display);font-weight:500;margin:var(--space-4) 0 0;max-width:30ch;text-wrap:balance}
   .tag b{font-weight:600;color:var(--interactive-primary)}
-  .avail{color:var(--text-secondary);margin:var(--space-4) 0 0;max-width:56ch}
+  .bio{color:var(--text-secondary);margin:var(--space-4) 0 0;max-width:56ch}
   .proj{list-style:none;margin:0;padding:0}
   .proj>li{border-top:1px solid var(--border-subtle);padding:var(--space-6) 0}
   .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3)}
@@ -118,7 +119,7 @@ import { posts, postFor } from '../data/posts';
   .also li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--space-4);border-top:1px solid var(--border-subtle);padding-top:var(--space-4)}
   .also span{color:var(--text-secondary);font-size:var(--text-sm)}
   footer{padding-block:var(--space-16) var(--space-12)}
-  .cta{font:600 var(--display-md)/1.15 var(--font-display);letter-spacing:-.02em;max-width:22ch;margin:0 0 var(--space-5);text-wrap:balance}
+  .cta{font:600 var(--display-md)/1.15 var(--font-display);letter-spacing:-.02em;max-width:30ch;margin:0 0 var(--space-5);text-wrap:balance}
   .foot{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5);color:var(--text-secondary);font-size:var(--text-sm);margin-top:var(--space-10);border-top:1px solid var(--border-subtle);padding-top:var(--space-5)}
   .pen-open{margin-left:auto;background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
   .pen-open:hover{color:var(--interactive-primary)}

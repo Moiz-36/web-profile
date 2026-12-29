@@ -2,14 +2,14 @@
 // Penalty shootout easter egg. Open with the "g" key or the footer button.
 // The goal is split into 6 boxes. The keeper secretly blocks one random box per shot.
 ---
-<div class="pen" id="pen" role="dialog" aria-modal="true" aria-labelledby="pen-title" hidden>
+<dialog class="pen" id="pen" aria-labelledby="pen-title">
   <div class="pen-card">
     <div class="pen-head">
-      <h3 id="pen-title">Take a penalty</h3>
+      <h2 id="pen-title">Take a penalty</h2>
       <span class="pen-score" id="pen-score">0 / 0</span>
       <button class="pen-x" type="button" id="pen-close" aria-label="Close">×</button>
     </div>
-    <p class="pen-hint" id="pen-msg">Pick a spot. The keeper guards one of the six.</p>
+    <p class="pen-hint" id="pen-msg" role="status">Pick a spot. The keeper guards one of the six.</p>
 
     <div class="pitch" id="pitch">
       <div class="goal" id="goal">
@@ -32,10 +32,10 @@
       <button class="btn pri" type="button" id="pen-again" hidden>Shoot again</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
-  const pen = document.getElementById('pen')!;
+  const pen = document.getElementById('pen') as HTMLDialogElement;
   const pitch = document.getElementById('pitch')!;
   const grid = document.getElementById('grid')!;
   const ball = document.getElementById('pball') as unknown as SVGSVGElement;
@@ -45,7 +45,7 @@
   const cells = [...grid.querySelectorAll<HTMLButtonElement>('.cell')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let goals = 0, shots = 0, busy = false, lastFocus: Element | null = null;
+  let goals = 0, shots = 0, busy = false;
 
   const reset = () => {
     busy = false;
@@ -57,16 +57,13 @@
   };
 
   const open = () => {
-    lastFocus = document.activeElement;
-    pen.hidden = false;
+    pen.showModal();
     reset();
     cells[1].focus();
   };
-  const close = () => {
-    pen.hidden = true;
-    ball.getAnimations().forEach((a) => a.cancel());
-    (lastFocus as HTMLElement | null)?.focus?.();
-  };
+  // Escape and focus are handled by <dialog>; closing it puts focus back where it was
+  const close = () => pen.close();
+  pen.addEventListener('close', () => ball.getAnimations().forEach((a) => a.cancel()));
 
   const shoot = (n: number) => {
     if (busy) return;
@@ -127,24 +124,24 @@
   document.addEventListener('keydown', (e) => {
     if ((e.target as HTMLElement).closest('textarea,input') || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    if (pen.hidden) {
-      if (k === 'g') { document.getElementById('keys')?.classList.remove('on'); open(); }
+    if (!pen.open) {
+      if (k === 'g') { (document.getElementById('keys') as HTMLDialogElement).close(); open(); }
       return;
     }
     e.stopImmediatePropagation();
-    if (k === 'escape') close();
-    else if (/^[1-6]$/.test(k)) shoot(Number(k));
+    if (/^[1-6]$/.test(k)) shoot(Number(k));
     else if ((k === 'enter' || k === ' ') && !again.hidden && document.activeElement === again) { e.preventDefault(); reset(); cells[1].focus(); }
   }, true);
 </script>
 
 <style>
   /* Always black, in light and dark mode */
-  .pen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:var(--space-4);background:rgb(0 0 0 / .88);backdrop-filter:blur(4px);color-scheme:dark;color:var(--ink-dark)}
-  .pen[hidden]{display:none}
+  .pen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:var(--space-4);background:rgb(0 0 0 / .88);backdrop-filter:blur(4px);color-scheme:dark;color:var(--ink-dark)}
+  .pen[open]{display:grid;place-items:center}
+  .pen::backdrop{background:none}
   .pen-card{width:min(640px,100%);background:#000;border:1px solid var(--gray-800);border-radius:var(--radius-lg);padding:var(--space-5);box-shadow:0 20px 60px rgb(0 0 0 / .35)}
   .pen-head{display:flex;align-items:center;gap:var(--space-3)}
-  .pen-head h3{font-size:var(--text-xl);font-weight:600;flex:1}
+  .pen-head h2{margin:0;color:inherit;font-size:var(--text-xl);font-weight:600;flex:1}
   .pen-score{font:600 var(--text-lg) var(--font-display);font-variant-numeric:tabular-nums slashed-zero;white-space:nowrap}
   .pen-x{width:44px;height:44px;border:1px solid var(--gray-700);border-radius:var(--radius-md);background:var(--gray-900);color:var(--ink-dark);font-size:24px;line-height:1;cursor:pointer}
   .pen-hint{margin:var(--space-2) 0 var(--space-4);color:var(--gray-400);min-height:1.6em}
