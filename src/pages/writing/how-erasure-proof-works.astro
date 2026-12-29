@@ -26,7 +26,7 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
     { label: 'Started', value: 'November 2026' },
     { label: 'Version', value: '0.1.0, MIT licence' },
     { label: 'Parts', value: '1 CLI, 6 stages, 4 stores' },
-    { label: 'Tests', value: '343, CI on every push' },
+    { label: 'Tests', value: '818, CI on every push' },
   ]}
 >
   <p>
@@ -149,14 +149,16 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
 
   <figure class="fig">
     <video src="/videos/erasure-proof.mp4" poster="/videos/erasure-proof.jpg" controls muted playsinline preload="metadata" aria-label="Erasure Proof erasing one person in a terminal"></video>
-    <figcaption><b>Fig. 4</b>Command-line output on the synthetic dataset, with only the waiting cut: find, erase and verify one person, then check the deletion report against its root hash. The yellow WARN lines are hits handed to a person instead of erased, so the run ends complete, pending review.</figcaption>
+    <figcaption><b>Fig. 4</b>Command-line output for an invented company, with only the waiting cut: ask about Fred, erase him, ask the same question again, then check the deletion report against its root hash. His phone number is found although a colleague wrote it in words, and his IBAN although it has slashes. The address starting with an underscore could be somebody else's, so the tool asks first.</figcaption>
   </figure>
 
   <h3>1. Find: strong evidence or a person decides</h3>
   <p>
     The company gives the tool what its CRM knows: name, email, phone, IBAN, customer ID. Find searches every
     store for every spelling of them, including typos, reversed names, a Cyrillic <code>е</code> standing in for a
-    Latin <code>e</code>, and an email written with HTML entities inside an exported file.
+    Latin <code>e</code>, and an email written with HTML entities inside an exported file. Phone numbers and IBANs
+    match with any sign between the digits, and also when somebody typed them out in German or English words:
+    "zero one five one" counts as 0151.
   </p>
   <p>
     The rule that matters most is about confidence. A hit is <strong>high</strong> only when a strong identifier
@@ -181,6 +183,13 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
     Before any of this runs, the tool shows the plan and asks <code>[y/N]</code> in a terminal. Scripts are never
     asked; they need <code>--apply</code> and a ticket ID. A guard also refuses any plan that would touch more than
     20% of a store, because a blank or junk identifier would otherwise match everything.
+  </p>
+
+  <p>
+    Some hits are a question even with an email in them. <code>_fred.hernandez@example.net</code> can be Fred's
+    address in Markdown italics, or another person's address. Nothing in the text says which, so the tool shows both
+    addresses and asks. Enter means no. A script isn't asked: the address stays and waits for review. If Fred's phone,
+    IBAN or customer ID is in the same record, that settles it as his.
   </p>
 
   <h3>3. Verify: attack your own result</h3>
@@ -224,7 +233,9 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
   </div>
   <p>
     A Qdrant delete only marks a point as deleted. So after every erasure the tool forces the collection's segments
-    to be rewritten. The write-ahead log and old snapshots are outside what any tool can clean on demand, so the
+    to be rewritten. My first version missed a case this test was too large to show: Qdrant never cleans a segment
+    with fewer than 100 points, so in a small collection the text stayed on disk while the report said "compacted".
+    Now small segments are merged or rewritten, and the tool asks Qdrant whether any deleted points are left. The write-ahead log and old snapshots are outside what any tool can clean on demand, so the
     report names them as gaps, and the README tells operators to set a small write-ahead log on collections that
     hold personal data.
   </p>
@@ -296,7 +307,7 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
   <p>
     Once the stages worked, I ran three structured reviews against the design: edge cases, a STRIDE threat model,
     and failure modes. Together they found <strong>79 issues, 3 of them must-fix</strong>. Each fix started with a
-    failing test. The three worst:
+    failing test. The three worst from that round:
   </p>
   <ul>
     <li><strong>A typo said "complete".</strong> A wrong but valid email matched nothing, and the run reported
@@ -310,6 +321,13 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
       hash is printed even if the write fails.</li>
   </ul>
   <p>
+    Later in December I repeated the threat model and the failure-mode review on the newer version. They found
+    <strong>29 more issues, 2 of them critical</strong>. A run that died after the database delete lost the owner
+    tags, so the re-run missed source files and cached answers and still said "complete". Now the vector database is
+    erased last. And only the text and the owner tag were searched, so a name in another field, such as
+    <code>author</code>, survived. Now every text field and whole number in a record is searched.
+  </p>
+  <p>
     A compliance review against the text of the regulation followed. Its one mandatory finding was about honesty:
     the tool called a run "complete" while records that might be the person still waited for review. That is
     where the <code>complete_pending_review</code> status came from.
@@ -319,6 +337,7 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
   <ul>
     <li>Only Qdrant so far, and only the stores you give it. Backups and other systems are listed as not searched.</li>
     <li>Name-only mentions need a person: 314 review records over 50 requests on the benchmark.</li>
+    <li>Some spellings still get past Find: a phone number with more than five signs in a row between digits, or a customer ID written in words. Tests in the repository record these known misses.</li>
     <li>The root hash only proves which report is the original once it has been sent. Until then, an insider could swap in a consistent fake.</li>
     <li>It doesn't decide who may run an erasure or whether a request is genuine. That is the company's request process.</li>
     <li>Answers the RAG already gave to other users can't be taken back.</li>
@@ -333,8 +352,8 @@ const chain = ['header', 'action', 'action', 'probe', 'gap'];
         <tr><td>Namesake records deleted (keyword delete: 31 of 33)</td><td class="n">0</td></tr>
         <tr><td>Probe queries leaking from long documents (before: 71 of 150)</td><td class="n">0 of 150</td></tr>
         <tr><td>Re-uploads with a strong identifier let back in after a one-line edit (hash list: all of them)</td><td class="n">0</td></tr>
-        <tr><td>Issues found by the three reviews, all fixed or decided</td><td class="n">79</td></tr>
-        <tr><td>Tests</td><td class="n">343</td></tr>
+        <tr><td>Issues found by the five reviews, all fixed or decided</td><td class="n">108</td></tr>
+        <tr><td>Tests</td><td class="n">818</td></tr>
       </tbody>
     </table>
   </div>

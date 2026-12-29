@@ -29,22 +29,24 @@ export const projects: Project[] = [
     summary:
       "When a person asks a company to delete their data, it also has to leave the company's RAG system. Erasure Proof finds every trace, erases it and writes a tamper-evident deletion report that proves it.",
     problem:
-      "Under GDPR Article 17, a person can ask a company to erase their data. In a RAG system that data is spread across chunks, embeddings, caches and paraphrases, and a standard delete misses most of it.",
+      "Under GDPR Article 17, a person can ask a company to erase their data. In a RAG system that data is spread across the vector database, the source files, the query log and cached answers, and a delete by customer ID misses most of it.",
     built: [
       'An open-source Python library and command line tool that finds one person\'s data across a RAG system, erases it and proves the deletion.',
+      'It recognises phone numbers and IBANs however they are written, even in German or English words, and asks a person when a hit could belong to somebody else.',
       'A tamper-evident deletion report that can be checked later with a verify command.',
       'Runs fully locally, so no personal data goes to third parties.',
     ],
     results: [
-      "Measured the baseline: after a standard metadata delete, 57% of a person's appearances were still stored, and every probe query still retrieved them.",
-      '48 automated tests.',
+      "On 2,000 synthetic documents and 50 erasure requests, a delete by customer ID left 89% of a person's appearances stored. Erasure Proof left 17% on its own and 1% after a human review, assuming a perfect reviewer.",
+      'A keyword delete removed 31 of 33 records of other people with the same name. Erasure Proof touched none outside the answer cache, where a dropped entry only costs a cache miss.',
+      '818 automated tests, including end-to-end runs against a Qdrant server.',
       'Public release planned for January 2027.',
     ],
     stack: ['Python', 'Qdrant', 'sentence-transformers', 'Ollama', 'Typer', 'pytest', 'Docker'],
     github: 'https://github.com/Moiz-36/erasure-proof',
     video: '/videos/erasure-proof.mp4',
     poster: '/videos/erasure-proof.jpg',
-    videoCaption: 'Command-line output on the synthetic dataset: find, erase and verify one person, then check the deletion report.',
+    videoCaption: 'Command-line output for an invented company, with only the waiting cut: ask about Fred, erase him, ask again, then check the deletion report.',
   },
   {
     slug: 'gradr',
